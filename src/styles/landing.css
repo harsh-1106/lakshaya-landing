@@ -1,0 +1,5 @@
+/* The landing site has no developer "Portal Suite" bar above the header (that lives in the
+   lakshaya-school app), so the sticky header sits at the very top. */
+:root {
+  --unified-bar-h: 0px;
+}
