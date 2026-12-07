@@ -14,6 +14,8 @@ export const SITE_PAGES: Record<string, PageMetaInfo> = {
   ...Object.fromEntries(Object.entries(PAGE_META).map(([k, v]) => [k, { title: v.title, description: v.lead }])),
   ...Object.fromEntries(FOCUS.map((f) => [`/focus/${f.slug}`, { title: f.title, description: f.excerpt }])),
   '/admissions': { title: 'Admissions', description: 'Admission process, age criteria and documents for Nursery to Grade 11 at Lakshaya International School.' },
+  '/admissions/visit': { title: 'Book a Campus Visit', description: 'Pick a free time and book your visit to Lakshaya International School, Ahmedabad. Confirmed by email.' },
+  '/school-life': { title: 'School Life & Calendar', description: 'School calendar of holidays, exams and events, plus news, achievements and circulars from Lakshaya.' },
   '/admissions/inquiry': { title: 'Admission Inquiry', description: 'Apply online for admission to Lakshaya International School, Ahmedabad.' },
   '/achievements': { title: 'Achievements', description: 'Awards, medals and proud moments of Lakshaya students and staff.' },
   '/gallery': { title: 'Gallery', description: 'Photo albums from events, celebrations and everyday life at Lakshaya.' },
@@ -21,9 +23,10 @@ export const SITE_PAGES: Record<string, PageMetaInfo> = {
   '/mandatory-public-disclosure': { title: 'Mandatory Public Disclosure', description: 'CBSE mandatory public disclosure documents.' },
   '/contact': { title: 'Contact', description: 'Address, phone numbers, email and directions to Lakshaya International School.' },
   '/alumni': { title: 'Alumni', description: 'The Lakshaya alumni network: reconnect with batchmates, mentor students, and join school events.' },
-  '/alumni/directory': { title: 'Alumni Directory', description: 'Find verified Lakshaya alumni by batch, house and city.' },
+  '/alumni/directory': { title: 'Alumni Directory', description: 'Find approved Lakshaya alumni by batch and profession (alumni log-in required).' },
   '/alumni/register': { title: 'Alumni Registration', description: 'Former Lakshaya students: register to join the alumni network.' },
   '/alumni/events': { title: 'Alumni Events', description: 'Reunions, homecomings and career talks hosted by the school.' },
+  '/alumni/login': { title: 'Alumni Log in', description: 'Log in to the Lakshaya alumni network to find batchmates and register for events.' },
 };
 
 export const ALL_PATHS = Object.keys(SITE_PAGES);

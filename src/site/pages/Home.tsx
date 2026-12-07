@@ -1,318 +1,375 @@
-import { useMemo } from 'react';
-import { ArrowUpRight, CalendarDays, Download, Eye, Flag, Target } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  Baby,
+  BookOpen,
+  CalendarCheck,
+  CalendarDays,
+  Compass,
+  FlaskConical,
+  GraduationCap,
+  Medal,
+  MessageCircleHeart,
+  Music,
+  Palette,
+  Play,
+  Sprout,
+  Sun,
+  Trophy,
+} from 'lucide-react';
 import { Link } from '../router';
-import { DISCLOSURE_DOCS, FOCUS, HIGHLIGHT_EVENTS, MISSION, NEWS, SCHOOL, VISION } from '../data/content';
-import { ALBUMS, FACULTY, PAGE_IMAGES } from '../data/generated';
-import { PhotoImg } from '../components/media';
-import { Lightbox } from '../components/Overlay';
-import { Calendar } from '../components/Calendar';
-import { Arrow, CtaBand, SectionHead, VideoCard, useLightbox } from '../components/ui';
+import { HOUSES, NEWS, SCHOOL } from '../data/content';
+import { LiveCalendar } from './SchoolLife';
+import { useSiteUi } from '../components/ui';
 import { usePageTitle } from '../components/PageShell';
-import { HeroSlider } from '../components/HeroSlider';
-import { CampusVirtualTourSection } from '../components/CampusVirtualTourSection';
-import { AcademicWingsSection } from '../components/AcademicWingsSection';
 import { DevelopmentalPentagonSection } from '../components/DevelopmentalPentagonSection';
 import { AdmissionProcessSection } from '../components/AdmissionProcessSection';
-import { TestimonialsSection } from '../components/TestimonialsSection';
 import { CountUp } from '../components/CountUp';
+import { Doodle, Wave } from '../components/Doodles';
+import { siteApi, type Post } from '../../services/contentApi';
 
-const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const RED = '#D7271E';
+const BLUE = '#1E4FA1';
+const YELLOW = '#E3B91E';
+const GREEN = '#2E8B57';
 
+/* ---------- 1. Hero ---------- */
 
-
-function PhotoRibbon() {
-  const images = PAGE_IMAGES.home;
-  const lb = useLightbox();
+function Hero() {
+  const { openQuickEnquiry, openVideo } = useSiteUi();
   return (
-    <section aria-label="Campus life photos" style={{ paddingBottom: 'clamp(40px,6vw,72px)' }}>
-      <div className="ribbon">
-        <div className="ribbon-track">
-          {[...images, ...images].map((id, i) => (
-            <button
-              key={`${id}-${i}`}
-              type="button"
-              onClick={() => lb.setIndex(i % images.length)}
-              aria-label={`Open campus photo ${(i % images.length) + 1}`}
-              tabIndex={i >= images.length ? -1 : 0}
-              aria-hidden={i >= images.length || undefined}
-            >
-              <PhotoImg id={id} alt="" />
-            </button>
-          ))}
-        </div>
-      </div>
-      <Lightbox images={images} index={lb.index} onClose={lb.close} onIndex={lb.setIndex} title="Campus life" />
-    </section>
-  );
-}
+    <section className="pl-hero">
+      <Doodle kind="star" color={YELLOW} fill size={42} style={{ top: '14%', left: '4%' }} />
+      <Doodle kind="squiggle" color={BLUE} size={70} style={{ bottom: '18%', left: '42%' }} />
+      <Doodle kind="spark" color={RED} size={36} style={{ top: '10%', right: '44%' }} />
+      <Doodle kind="cloud" color={GREEN} size={60} style={{ top: '8%', right: '6%' }} />
 
-function Statements() {
-  return (
-    <section className="section bg-white">
-      <div className="wrap">
-        <SectionHead eyebrow="Who we are" title="Vision, mission and motto" />
-        <div className="grid grid-3">
-          <article className="card navy statement" data-reveal>
-            <img className="watermark" src="/brand/crest-reversed.png" alt="" />
-            <span className="icon-badge">
-              <Eye />
-            </span>
-            <h3>Vision</h3>
-            <p>{VISION}</p>
-          </article>
-          <article className="card red statement" data-reveal style={{ ['--d' as string]: '80ms' }}>
-            <span className="icon-badge">
-              <Flag />
-            </span>
-            <h3>Mission</h3>
-            <p>{MISSION}</p>
-          </article>
-          <article className="card statement motto" data-reveal style={{ ['--d' as string]: '160ms' }}>
-            <span className="icon-badge">
-              <Target />
-            </span>
-            <h3>Motto</h3>
-            <span className="deva" lang="sa">
-              {SCHOOL.mottoSanskrit}
-            </span>
-            <p>
-              A Sanskrit phrase meaning <strong style={{ color: 'var(--navy)' }}>“Knowledge is the supreme goal.”</strong>
-            </p>
-            <Link to="/about/motto" className="text-link" style={{ marginTop: 'auto', alignSelf: 'flex-start' }}>
-              Behind the name: Aim High <Arrow />
-            </Link>
-          </article>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function About() {
-  return (
-    <section className="section">
-      <div className="wrap split">
-        <div data-reveal>
-          <span className="eyebrow">About Lakshaya</span>
-          <h2 style={{ marginTop: 14 }}>An abode of learning — and a centre of wisdom</h2>
-          <span className="rule" />
-          <div className="prose" style={{ marginTop: 26 }}>
-            <p>
-              Lakshaya International School is an educational initiative of the <strong>Agrawal Group of Companies</strong>, engaged in Real Estate,
-              Entertainment (City Gold Multiplexes) and Health Care (Medilink Hospital). The group has a rich lineage of 35 years and “Lakshaya” is the
-              major thrust area through which it aims at making a positive and real contribution to society.
-            </p>
-            <p>
-              The foundation of learning at Lakshaya is its unique holistic approach — integrating the best hi-tech education with relevant value systems
-              to become an ideal centre of learning.
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 30 }}>
-            <Link to="/about" className="btn">
-              Read the overview <Arrow />
-            </Link>
-            <Link to="/about/welcome" className="btn ghost">
-              Welcome address
-            </Link>
-          </div>
-        </div>
-        <div className="frame-stack" data-reveal style={{ ['--d' as string]: '120ms' }}>
-          <div className="frame">
-            <PhotoImg id="5621d972-338f-4f5b-891f-03043ffb62bb" size="full" alt="Students gathered for an assembly at Lakshaya" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          </div>
-        </div>
-      </div>
-      <div className="wrap" style={{ marginTop: 'clamp(48px,6vw,80px)' }}>
-        <div className="stats" data-reveal>
-          <div>
-            <strong>
-              <CountUp to={2} duration={900} />
-              <sup>acres</sup>
-            </strong>
-            <span>Green, secure campus on S.P. Ring Road</span>
-          </div>
-          <div>
-            <strong>
-              <CountUp to={35} />
-              <sup>yrs</sup>
-            </strong>
-            <span>Lineage of the Agrawal Group</span>
-          </div>
-          <div>
-            <strong>
-              <CountUp to={FACULTY.length} />
-            </strong>
-            <span>Qualified faculty & staff</span>
-          </div>
-          <div>
-            <strong>
-              4<sup>+8</sup>
-            </strong>
-            <span>Houses and clubs</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-
-
-function FocusOn() {
-  return (
-    <section className="section">
-      <div className="wrap">
-        <SectionHead eyebrow="Focus on" title="Life at Lakshaya" intro="Classroom teaching, though important, is only the beginning." />
-        <div className="bento">
-          {FOCUS.map((f, i) => {
-            const img = PAGE_IMAGES[f.imageKey];
-            return (
-              <Link key={f.slug} to={`/focus/${f.slug}`} className="tile" data-reveal style={{ ['--d' as string]: `${(i % 4) * 60}ms` }}>
-                <PhotoImg id={img[0]} size={i === 0 || i === 7 ? 'full' : 'thumb'} alt="" />
-                <span className="arrow-circle" aria-hidden="true">
-                  <ArrowUpRight />
-                </span>
-                <h3>{f.title}</h3>
-                <p>{f.excerpt}</p>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function NewsAndCalendar() {
-  const calendarPdf = DISCLOSURE_DOCS.find((d) => d.title === 'Academic Calendar')!;
-  return (
-    <section className="section bg-white">
-      <div className="wrap two-col">
-        <div>
-          <SectionHead
-            eyebrow="Latest news"
-            title="Proud moments"
-            action={
-              <Link to="/achievements" className="text-link">
-                All achievements <Arrow />
-              </Link>
-            }
-          />
-          <ul className="timeline scroll-box" data-reveal tabIndex={0} aria-label="Latest news">
-            {NEWS.map((n, i) => {
-              const d = new Date(n.date);
-              return (
-                <li key={i}>
-                  <div className="date-block">
-                    <strong>{d.getDate()}</strong>
-                    <span>
-                      {MONTH[d.getMonth()]} {d.getFullYear()}
-                    </span>
-                  </div>
-                  <div>
-                    <span className={`chip${n.tag === 'Award' ? ' gold' : ''}`}>{n.tag}</span>
-                    <h4>{n.title}</h4>
-                    <p>{n.detail}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <aside className="sticky-aside stack" data-reveal style={{ ['--d' as string]: '120ms' }}>
-          <div className="card">
-            <span className="eyebrow">Academic calendar</span>
-            <div style={{ marginTop: 18 }}>
-              <Calendar />
-            </div>
-            <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid var(--line)' }}>
-              <h4 style={{ fontSize: '0.8rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--muted)' }}>Highlight events</h4>
-              {HIGHLIGHT_EVENTS.map((e) => (
-                <div key={e.title} style={{ display: 'flex', gap: 14, alignItems: 'center', marginTop: 12 }}>
-                  <div className="date-block" style={{ width: 60 }}>
-                    <strong style={{ fontSize: '1.2rem' }}>{e.day}</strong>
-                    <span>{MONTH[e.month - 1]}</span>
-                  </div>
-                  <strong style={{ color: 'var(--navy)' }}>{e.title}</strong>
-                </div>
-              ))}
-            </div>
-            <a href={calendarPdf.href} target="_blank" rel="noopener" className="btn ghost sm" style={{ marginTop: 20, width: '100%' }}>
-              <CalendarDays /> View all events
-            </a>
-          </div>
-          <a className="card hover" href={SCHOOL.brochure} target="_blank" rel="noopener" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-            <span className="icon-badge">
-              <Download />
-            </span>
-            <span>
-              <strong style={{ display: 'block', color: 'var(--navy)' }}>E-Brochure</strong>
-              <span className="muted" style={{ fontSize: '0.88rem' }}>
-                Download the school brochure (PDF)
-              </span>
-            </span>
-          </a>
-        </aside>
-      </div>
-    </section>
-  );
-}
-
-function LatestAlbum() {
-  const latest = useMemo(() => [...ALBUMS].sort((a, b) => b.id - a.id).slice(0, 4), []);
-  return (
-    <section className="section">
-      <div className="wrap">
-        <SectionHead
-          eyebrow="Latest albums"
-          title="Moments from campus"
-          action={
-            <Link to="/gallery" className="btn ghost">
-              View gallery <Arrow />
-            </Link>
-          }
-        />
-        <div className="albums">
-          {latest.map((a, i) => (
-            <Link key={a.id} to={`/gallery/${a.id}`} className="album" data-reveal style={{ ['--d' as string]: `${i * 70}ms` }}>
-              <div className="album-cover">
-                <PhotoImg id={a.cover} alt="" />
-                <span className="count">{a.images.length} photo{a.images.length === 1 ? '' : 's'}</span>
-              </div>
-              <div className="album-body">
-                <strong>{a.title}</strong>
-                <span>{a.description}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function VideoSection() {
-  return (
-    <section className="section bg-navy on-dark">
-      <div className="wrap split">
-        <div data-reveal>
-          <span className="eyebrow light">Take a look</span>
-          <h2 style={{ marginTop: 14 }}>See Lakshaya in motion</h2>
-          <p className="lead" style={{ marginTop: 18, color: 'rgba(255,255,255,.78)' }}>
-            “The most effective kind of education is that a child should play amongst lovely things.” — Plato. At Lakshaya we take pride in the friendly,
-            eye catching and imagination inspiring environment that greets all of our children.
+      <div className="wrap pl-hero-grid">
+        <div className="pl-hero-copy">
+          <span className="pl-sticker pl-in" style={{ ['--c' as string]: YELLOW, ['--i' as string]: 0 }}>
+            <Sun size={16} /> Admissions open · 2027-28
+          </span>
+          <h1 className="pl-in" style={{ ['--i' as string]: 1 }}>
+            Where curious kids grow into <span className="pl-mark">confident</span> young leaders.
+          </h1>
+          <p className="pl-in" style={{ ['--i' as string]: 2 }}>
+            A joyful, values-first CBSE school in Ahmedabad — from Pre-Nursery to Grade 11, on a green, safe 2-acre campus where every child is known by name.
           </p>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 28 }}>
-            <Link to="/facility/environment" className="btn gold">
-              Explore our environment <Arrow />
+          <div className="pl-hero-actions pl-in" style={{ ['--i' as string]: 3 }}>
+            <Link to="/admissions/visit" className="pl-btn" style={{ ['--c' as string]: RED }}>
+              <CalendarCheck /> Book a campus visit
             </Link>
-            <a href={SCHOOL.youtube} className="btn ghost-light" target="_blank" rel="noopener noreferrer">
-              Video gallery
-            </a>
+            <button type="button" className="pl-btn ghost" onClick={() => openQuickEnquiry?.()}>
+              <MessageCircleHeart /> Ask us anything
+            </button>
+            <button type="button" className="pl-play" onClick={openVideo} aria-label="Watch the school video">
+              <span>
+                <Play size={18} fill="currentColor" />
+              </span>
+              Watch our story
+            </button>
+          </div>
+          <div className="pl-houses-mini pl-in" style={{ ['--i' as string]: 4 }} aria-label="Our four houses">
+            {HOUSES.map((h) => (
+              <span key={h.name} style={{ ['--c' as string]: h.hex }} title={h.name}>
+                {h.name.split(' ')[0]}
+              </span>
+            ))}
           </div>
         </div>
-        <div data-reveal style={{ ['--d' as string]: '120ms' }}>
-          <VideoCard poster="ba12e338-1ce9-40b4-b8e0-bd0630a13277" />
+
+        <div className="pl-hero-art">
+          <div className="pl-blob">
+            <img src="/images/school_hero_students.jpg" alt="Lakshaya students walking together on campus" width={900} height={1100} fetchPriority="high" />
+          </div>
+          <div className="pl-badge b1" style={{ ['--c' as string]: YELLOW }}>
+            <Trophy size={20} />
+            <span>
+              <strong>27th ECI Award</strong>Best Pre-School
+            </span>
+          </div>
+          <div className="pl-badge b2" style={{ ['--c' as string]: GREEN }}>
+            <Sprout size={20} />
+            <span>
+              <strong>2-acre</strong>green campus
+            </span>
+          </div>
+          <div className="pl-badge b3" style={{ ['--c' as string]: BLUE }}>
+            <BookOpen size={20} />
+            <span>
+              <strong>1 : 15</strong>teacher ratio
+            </span>
+          </div>
+          <Doodle kind="plane" color={BLUE} size={64} style={{ bottom: '-2%', left: '-6%' }} />
+        </div>
+      </div>
+      <Wave color="#ffffff" />
+    </section>
+  );
+}
+
+/* ---------- 2. Houses ribbon ---------- */
+
+function HousesRibbon() {
+  const words = HOUSES.flatMap((h) => h.values.slice(0, 4).map((v) => ({ v, c: h.hex })));
+  const row = [...words, ...words];
+  return (
+    <div className="pl-ribbon" aria-hidden="true">
+      <div className="pl-ribbon-track">
+        {row.map((w, i) => (
+          <span key={i} style={{ ['--c' as string]: w.c }}>
+            {w.v} <Doodle kind="star" color={w.c} fill size={14} />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 3. Grow with us ---------- */
+
+const STAGES = [
+  { icon: Baby, title: 'Pre-Primary', ages: '2.5 – 5 years', text: 'Play, phonics and big feelings — in a warm, award-winning early-years wing.', c: YELLOW, to: '/curriculum/researched-curriculum' },
+  { icon: BookOpen, title: 'Primary', ages: 'Grades 1 – 5', text: 'Hands-on maths, stories, science corners and our Shilaj farm trips.', c: GREEN, to: '/curriculum/objectives' },
+  { icon: Compass, title: 'Middle', ages: 'Grades 6 – 8', text: 'Labs, coding, debates, houses and clubs that build real confidence.', c: BLUE, to: '/curriculum/areas-of-development' },
+  { icon: GraduationCap, title: 'Senior', ages: 'Grades 9 – 11', text: 'CBSE board focus with mentoring, Science and Commerce streams.', c: RED, to: '/curriculum/learning-beyond-lessons' },
+];
+
+function GrowWithUs() {
+  return (
+    <section className="pl-section">
+      <div className="wrap">
+        <div className="pl-head" data-reveal>
+          <span className="pl-kicker" style={{ ['--c' as string]: GREEN }}>
+            Grow with us
+          </span>
+          <h2>
+            One school, <span className="pl-mark" style={{ ['--c' as string]: YELLOW }}>every stage</span> of growing up
+          </h2>
+        </div>
+        <div className="pl-stages">
+          {STAGES.map((s, i) => (
+            <div key={s.title} className="pl-reveal-wrap" style={{ ['--d' as string]: `${i * 80}ms` }} data-reveal>
+              <Link to={s.to} className="pl-stage" style={{ ['--c' as string]: s.c }}>
+                <span className="pl-stage-icon">
+                  <s.icon />
+                </span>
+                <span className="pl-stage-ages">{s.ages}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                <span className="pl-stage-go">
+                  Explore <ArrowRight size={16} />
+                </span>
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 4. Numbers ---------- */
+
+function Numbers() {
+  const items = [
+    { n: 35, suffix: '+', label: 'years of Agrawal Group lineage', c: RED },
+    { n: 2, suffix: ' acres', label: 'of green, safe campus', c: GREEN },
+    { n: 15, prefix: '1:', label: 'student–teacher ratio', c: BLUE },
+    { n: 8, label: 'exploratory labs', c: YELLOW },
+  ];
+  return (
+    <section className="pl-numbers">
+      <div className="wrap pl-numbers-grid">
+        {items.map((x, i) => (
+          <div key={x.label} className="pl-reveal-wrap" style={{ ['--d' as string]: `${i * 80}ms` }} data-reveal>
+            <div className={`pl-number${x.c === YELLOW ? ' dark' : ''}`} style={{ ['--c' as string]: x.c, ['--r' as string]: `${i % 2 ? 2 : -2}deg` }}>
+              <strong>
+                {x.prefix}
+                <CountUp to={x.n} />
+                {x.suffix}
+              </strong>
+              <span className="pl-number-label">{x.label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 5. A day at Lakshaya ---------- */
+
+const DAY = [
+  { time: '7:45', title: 'Morning assembly', text: 'Prayer, news and a thought for the day.', img: '/images/school_hero_students.jpg', icon: Sun, c: YELLOW },
+  { time: '9:00', title: 'Learning by doing', text: 'Labs, quizzes and smart classrooms.', img: '/images/science_quiz.jpg', icon: FlaskConical, c: BLUE },
+  { time: '11:00', title: 'Sports & karate', text: 'Skating, karate and lawn games.', img: '/images/karate_championship.jpg', icon: Medal, c: RED },
+  { time: '12:00', title: 'Art & music', text: 'Painting, pottery and the stage.', img: '/images/art_exhibition.jpg', icon: Palette, c: GREEN },
+  { time: 'Trips', title: 'Out in nature', text: 'Seed-to-harvest at Shilaj farm.', img: '/images/shilaj_farm.jpg', icon: Sprout, c: GREEN },
+  { time: 'Fests', title: 'Celebrations', text: 'Festivals, pajama parties and more.', img: '/images/pajama_celebration.jpg', icon: Music, c: YELLOW },
+];
+
+function DayAtLakshaya() {
+  return (
+    <section className="pl-section pl-day">
+      <Wave color="#fff3d6" flip />
+      <div className="pl-day-inner">
+        <div className="wrap">
+          <div className="pl-head" data-reveal>
+            <span className="pl-kicker" style={{ ['--c' as string]: RED }}>
+              A day at Lakshaya
+            </span>
+            <h2>
+              Busy, curious and <span className="pl-mark" style={{ ['--c' as string]: GREEN }}>full of fun</span>
+            </h2>
+          </div>
+        </div>
+        <div className="pl-day-track" tabIndex={0} aria-label="A day at Lakshaya, scroll sideways">
+          {DAY.map((d, i) => (
+            <article key={d.title} className="pl-day-card" style={{ ['--c' as string]: d.c, ['--r' as string]: `${i % 2 ? 1.5 : -1.5}deg` }}>
+              <div className="pl-day-photo">
+                <img src={d.img} alt="" loading="lazy" />
+                <span className="pl-day-time">{d.time}</span>
+              </div>
+              <div className="pl-day-body">
+                <span className="pl-day-icon">
+                  <d.icon size={18} />
+                </span>
+                <h3>{d.title}</h3>
+                <p>{d.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+      <Wave color="#fff3d6" />
+    </section>
+  );
+}
+
+/* ---------- 6. What's happening ---------- */
+
+function Happening() {
+  const [posts, setPosts] = useState<Pick<Post, 'id' | 'title' | 'excerpt' | 'publishedAt' | 'category'>[] | null>(null);
+  useEffect(() => {
+    siteApi
+      .posts({ type: 'achievement', limit: 4 })
+      .then((r) => setPosts(r.items))
+      .catch(() => setPosts([]));
+  }, []);
+  const list = posts && posts.length ? posts : NEWS.slice(0, 4).map((n, i) => ({ id: String(i), title: n.title, excerpt: n.detail, publishedAt: n.date, category: n.tag }));
+  const colors = [RED, BLUE, YELLOW, GREEN];
+  return (
+    <section className="pl-section">
+      <div className="wrap">
+        <div className="pl-head" data-reveal>
+          <span className="pl-kicker" style={{ ['--c' as string]: BLUE }}>
+            What&apos;s happening
+          </span>
+          <h2>
+            Proud moments & <span className="pl-mark" style={{ ['--c' as string]: RED }}>what&apos;s next</span>
+          </h2>
+        </div>
+        <div className="pl-happening">
+          <div className="pl-wins">
+            {list.map((p, i) => (
+              <div key={p.id} className="pl-reveal-wrap" style={{ ['--d' as string]: `${i * 70}ms` }} data-reveal>
+                <article className="pl-win" style={{ ['--c' as string]: colors[i % 4] }}>
+                  <span className="pl-win-icon">
+                    <Trophy size={18} />
+                  </span>
+                  <div>
+                    <span className="pl-win-meta">
+                      {p.publishedAt ? new Date(p.publishedAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : ''}
+                      {p.category ? ` · ${p.category}` : ''}
+                    </span>
+                    <h3>{p.title}</h3>
+                    {p.excerpt && <p>{p.excerpt}</p>}
+                  </div>
+                </article>
+              </div>
+            ))}
+            <Link to="/school-life" className="pl-btn ghost" style={{ alignSelf: 'flex-start' }}>
+              All news & achievements <ArrowRight />
+            </Link>
+          </div>
+          <div className="pl-cal-card" data-reveal>
+            <span className="pl-tape" aria-hidden="true" />
+            <LiveCalendar compact />
+            <Link to="/school-life" className="pl-btn small" style={{ ['--c' as string]: BLUE, marginTop: 14, width: '100%' }}>
+              <CalendarDays /> Full calendar
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 7. Polaroid wall ---------- */
+
+const POLAROIDS = [
+  { src: '/media/hero/hoops-on-the-lawn.webp', cap: 'Hoops on the lawn' },
+  { src: '/images/skating_championship.jpg', cap: 'Skating champions' },
+  { src: '/media/hero/christmas-party.webp', cap: 'Christmas party' },
+  { src: '/images/art_exhibition.jpg', cap: 'Art exhibition' },
+  { src: '/media/hero/hurdle-race.webp', cap: 'Sports day' },
+];
+
+function PolaroidWall() {
+  return (
+    <section className="pl-section pl-polaroids-sec">
+      <div className="wrap">
+        <div className="pl-head center" data-reveal>
+          <span className="pl-kicker" style={{ ['--c' as string]: YELLOW }}>
+            Snapshots
+          </span>
+          <h2>
+            Little moments, <span className="pl-mark" style={{ ['--c' as string]: BLUE }}>big smiles</span>
+          </h2>
+        </div>
+        <div className="pl-polaroids">
+          {POLAROIDS.map((p, i) => (
+            <div key={p.src} className="pl-reveal-wrap pl-polaroid-wrap" style={{ ['--d' as string]: `${i * 80}ms` }} data-reveal>
+              <figure className="pl-polaroid" style={{ ['--r' as string]: `${[-6, 4, -2, 5, -4][i]}deg` }}>
+                <img src={p.src} alt={p.cap} loading="lazy" />
+                <figcaption>{p.cap}</figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+        <div style={{ textAlign: 'center', marginTop: 36 }}>
+          <Link to="/gallery" className="pl-btn" style={{ ['--c' as string]: GREEN }}>
+            Open the gallery <ArrowRight />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- 8. Come say hi ---------- */
+
+function SayHi() {
+  const { openQuickEnquiry } = useSiteUi();
+  return (
+    <section className="pl-sayhi">
+      <Doodle kind="heart" color="#ffffff" size={46} style={{ top: '18%', left: '8%' }} />
+      <Doodle kind="star" color={YELLOW} fill size={40} style={{ bottom: '18%', right: '10%' }} />
+      <Doodle kind="loop" color="#ffffff" size={80} style={{ top: '12%', right: '22%', opacity: 0.6 }} />
+      <div className="wrap pl-sayhi-inner" data-reveal>
+        <h2>Come say hi! 👋</h2>
+        <p>Walk our campus, meet our teachers and see where your child will learn and play. It only takes 30 minutes.</p>
+        <div className="pl-hero-actions" style={{ justifyContent: 'center' }}>
+          <Link to="/admissions/visit" className="pl-btn" style={{ ['--c' as string]: YELLOW, ['--ink' as string]: '#1f1300' }}>
+            <CalendarCheck /> Pick a visit time
+          </Link>
+          <button type="button" className="pl-btn ghost light" onClick={() => openQuickEnquiry?.()}>
+            Send an enquiry
+          </button>
+          <a className="pl-btn ghost light" href={`tel:${SCHOOL.phones[0].replace(/\s/g, '')}`}>
+            Call {SCHOOL.phones[0]}
+          </a>
         </div>
       </div>
     </section>
@@ -322,48 +379,17 @@ function VideoSection() {
 export function HomePage() {
   usePageTitle('Home');
   return (
-    <>
-      {/* 1. Ultra-Attractive Dynamic Hero Carousel with Quick Enquiry Card & Age Calculator */}
-      <HeroSlider />
-
-      {/* 2. Photo Ribbon of Campus Life */}
-      <PhotoRibbon />
-
-      {/* 3. Interactive Virtual Campus Tour & Spaces Bento Grid */}
-      <CampusVirtualTourSection />
-
-      {/* 4. Core Vision, Mission & Sanskrit Motto */}
-      <Statements />
-
-      {/* 5. Interactive Academic Wings & Pedagogy Explorer */}
-      <AcademicWingsSection />
-
-      {/* 6. Why Lakshaya / 35-Yr Agrawal Group Lineage */}
-      <About />
-
-      {/* 7. The Developmental Pentagon - 5 Dimensions of Growth */}
+    <div className="pl-home">
+      <Hero />
+      <HousesRibbon />
+      <GrowWithUs />
+      <Numbers />
+      <DayAtLakshaya />
       <DevelopmentalPentagonSection />
-
-      {/* 8. 4-Step Transparent Admissions Roadmap */}
+      <Happening />
+      <PolaroidWall />
       <AdmissionProcessSection />
-
-      {/* 9. Life at Lakshaya - Bento Focus (Curriculum, Environment, Dojo, etc.) */}
-      <FocusOn />
-
-      {/* 10. Parent & Community Testimonials Wall */}
-      <TestimonialsSection />
-
-      {/* 11. See Lakshaya in Motion / Video Section */}
-      <VideoSection />
-
-      {/* 12. Latest News & Academic Calendar */}
-      <NewsAndCalendar />
-
-      {/* 13. Latest Moments / Photo Albums */}
-      <LatestAlbum />
-
-      {/* 14. Bottom High-Conversion CTA Band */}
-      <CtaBand />
-    </>
+      <SayHi />
+    </div>
   );
 }

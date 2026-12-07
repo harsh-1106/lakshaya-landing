@@ -16,7 +16,7 @@ export function QuickFloatingDock() {
   }, []);
 
   const whatsappUrl = `https://wa.me/919099785000?text=${encodeURIComponent(
-    'Hello Lakshaya Admissions, I would like to inquire about admissions for academic year 2026-27.'
+    'Hello Lakshaya Admissions, I would like to inquire about admissions for academic year 2027-28.'
   )}`;
 
   return (
@@ -60,13 +60,13 @@ export function QuickFloatingDock() {
         type="button"
         className="lis-floating-enquire-pill"
         onClick={() => openQuickEnquiry?.()}
-        aria-label="Open Admissions 2026-27 Quick Inquiry"
+        aria-label="Open Admissions 2027-28 Quick Inquiry"
       >
         <span className="lis-fep-glow" />
         <Calendar size={16} />
         <span className="lis-fep-text">
           <strong>Enquire Now</strong>
-          <small>Admissions 2026-27</small>
+          <small>Admissions 2027-28</small>
         </span>
       </button>
     </div>

@@ -3,11 +3,11 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useState, type ReactElement } from 'react';
 import './site.css';
 import './components-enhanced.css';
+import './playful.css';
 import { RouterBridge, legacyRedirect, navigate, usePath } from './router';
-import { configureBackend } from '../services/dataService';
-import { useBackendSync } from '../services/useDataSync';
+import { configureBackend } from '../services/api';
 
-// Optional direct API URL; by default the site uses its own /api proxy (see next.config.ts).
+// Optional direct API URL (e.g. https://api.school.in/api/v1); by default /api is proxied (next.config.ts).
 configureBackend(process.env.NEXT_PUBLIC_API_URL);
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -16,6 +16,7 @@ import { VideoDialog } from './components/Overlay';
 import { SiteUiContext } from './components/ui';
 import { QuickInquiryModal } from './components/QuickInquiryModal';
 import { QuickFloatingDock } from './components/QuickFloatingDock';
+import { ScrollProgress } from './components/ScrollProgress';
 import { HomePage } from './pages/Home';
 import { ABOUT_PATHS, AboutPage } from './pages/About';
 import { CURRICULUM_PATHS, CurriculumPage } from './pages/Curriculum';
@@ -28,6 +29,8 @@ import { AchievementsPage } from './pages/Achievements';
 import { AlbumPage, GalleryPage, albumExists } from './pages/Gallery';
 import { DisclosurePage } from './pages/Disclosure';
 import { ContactPage } from './pages/Contact';
+import { VisitPage } from './pages/Visit';
+import { SchoolLifePage } from './pages/SchoolLife';
 import { UPDATE_PATHS, UpdatesPage } from './pages/Updates';
 import { FOCUS_PATHS, FocusPage } from './pages/Focus';
 import { NotFoundPage } from './pages/NotFound';
@@ -56,6 +59,10 @@ function route(path: string): ReactElement {
       return <DisclosurePage />;
     case '/contact':
       return <ContactPage />;
+    case '/admissions/visit':
+      return <VisitPage />;
+    case '/school-life':
+      return <SchoolLifePage />;
   }
   const album = path.match(/^\/gallery\/(\d+)$/);
   if (album && albumExists(Number(album[1]))) return <AlbumPage id={Number(album[1])} />;
@@ -128,7 +135,6 @@ function useReveal(key: string) {
 
 export function SiteApp() {
   const path = usePath();
-  useBackendSync(60000);
   const [facts, setFacts] = useState(false);
   const [video, setVideo] = useState(false);
   const [inquiryModal, setInquiryModal] = useState<{ open: boolean; grade?: string }>({ open: false });
@@ -157,6 +163,7 @@ export function SiteApp() {
         <a href="#main" className="skip">
           Skip to content
         </a>
+        <ScrollProgress />
         <Header />
         <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
           <Fragment key={path}>{route(path)}</Fragment>

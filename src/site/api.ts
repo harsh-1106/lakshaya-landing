@@ -1,28 +1,27 @@
-import { DataService } from '../services/dataService';
+import { publicApi } from '../services/schoolApi';
 
-// Form submissions for the public site. Requests go to the same-origin /api (proxied to the
-// FastAPI backend by Vite in development). Failures are surfaced to the visitor, never faked.
-
-async function post(path: string, body: unknown) {
-  const res = await fetch(`/api${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return res.json().catch(() => ({}));
-}
+// Form submissions for the public site, sent to lakshya-backend (/api/v1/public/*).
+// Failures are shown to the visitor, never faked.
 
 export interface ContactMessage {
   name: string;
   email: string;
   mobile: string;
+  /** The visitor's message */
   subject: string;
 }
 
-export const sendContactMessage = (msg: ContactMessage) => post('/contact', msg);
+export const sendContactMessage = (msg: ContactMessage) =>
+  publicApi.submitInquiry({
+    type: 'contact',
+    name: msg.name.trim(),
+    email: msg.email.trim() || undefined,
+    phone: msg.mobile.trim() || undefined,
+    message: msg.subject.trim(),
+    source: 'Contact page',
+  });
 
-export const subscribeNewsletter = (email: string) => post('/newsletter', { email });
+export const subscribeNewsletter = (email: string) => publicApi.subscribe(email.trim(), 'Website footer');
 
 export interface AdmissionInquiry {
   student_name: string;
@@ -71,8 +70,8 @@ export interface ParentDetails {
 const fullName = (p: ParentDetails) => [p.salutation, p.firstname, p.middlename, p.lastname].filter(Boolean).join(' ');
 
 /**
- * Records the inquiry through the existing DataService (so it appears in the Admin panel) with every
- * form field preserved in the notes, and returns the generated inquiry id.
+ * Sends the full admission form to lakshya-backend as an admission inquiry (it appears in the admin
+ * console), with every form field preserved in the message, and returns the inquiry id.
  */
 export async function submitAdmissionInquiry(f: AdmissionInquiry) {
   const primary = f.relation === 'Mother' ? f.mother : f.father;
@@ -96,14 +95,15 @@ export async function submitAdmissionInquiry(f: AdmissionInquiry) {
     }),
   ].filter(Boolean);
 
-  const record = await DataService.createInquiry({
-    studentName: f.student_name,
-    parentName: fullName(primary) || fullName(f.father),
-    email: primary.email || f.father.email || f.mother.email || f.email,
-    phone: primary.mobile || f.father.mobile,
-    grade: f.standard_year,
-    academicYear: f.session,
-    notes: lines.join('\n'),
+  const res = await publicApi.submitInquiry({
+    type: 'admission',
+    name: (fullName(primary) || fullName(f.father)).slice(0, 100),
+    email: primary.email || f.father.email || f.mother.email || f.email || undefined,
+    phone: primary.mobile || f.father.mobile || undefined,
+    grade: f.standard_year.slice(0, 40),
+    studentName: f.student_name.slice(0, 100),
+    message: [`Session: ${f.session}`, ...lines].join('\n').slice(0, 5000),
+    source: 'Admission inquiry form',
   });
-  return record.id;
+  return String(res.id);
 }

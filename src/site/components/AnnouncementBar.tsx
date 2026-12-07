@@ -2,17 +2,16 @@ import { useState } from 'react';
 import { Phone, MessageSquare, ArrowRight, X, Calendar, Sparkles, Layers } from 'lucide-react';
 import { SCHOOL } from '../data/content';
 import { Link } from '../router';
-import { useSiteUi } from './ui';
 import { RESULTS_URL, ADMIN_URL } from '../portal';
+import { navigate } from '../router';
 
 export function AnnouncementBar() {
   const [dismissed, setDismissed] = useState(false);
-  const { openQuickEnquiry } = useSiteUi();
 
   if (dismissed) return null;
 
   const whatsappUrl = `https://wa.me/919099785000?text=${encodeURIComponent(
-    'Hello Lakshaya International School admissions team, I would like to inquire about admissions for academic year 2026-27.'
+    'Hello Lakshaya International School admissions team, I would like to inquire about admissions for academic year 2027-28.'
   )}`;
 
   return (
@@ -23,7 +22,7 @@ export function AnnouncementBar() {
           <span className="lis-pulse-badge">
             <span className="lis-pulse-dot" />
             <Sparkles size={12} className="lis-pulse-icon" />
-            <strong className="lis-pulse-label">ADMISSIONS 2026-27</strong>
+            <strong className="lis-pulse-label">ADMISSIONS 2027-28</strong>
           </span>
           <p className="lis-topbar-text">
             <span>Admissions open for <strong>Pre-Primary to Grade 11 CBSE</strong>.</span>
@@ -39,7 +38,6 @@ export function AnnouncementBar() {
           <Link to="/alumni" className="lis-portal-pill">🎓 Alumni</Link>
           <a href={RESULTS_URL} className="lis-portal-pill">🏆 Results</a>
           <a href={ADMIN_URL} className="lis-portal-pill">⚙️ Admin</a>
-          <a href="/docs" target="_blank" rel="noopener noreferrer" className="lis-portal-pill">📘 API Docs</a>
         </div>
 
         {/* Right: Quick actions & contact */}
@@ -47,7 +45,7 @@ export function AnnouncementBar() {
           <button
             type="button"
             className="lis-topbar-cta"
-            onClick={() => openQuickEnquiry?.()}
+            onClick={() => navigate('/admissions/visit')}
           >
             <Calendar size={13} />
             <span>Book Tour</span>

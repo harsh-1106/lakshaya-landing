@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { SCHOOL } from '../data/content';
 import { Dialog } from './Overlay';
-import { DataService } from '../../services/dataService';
+import { publicApi } from '../../services/schoolApi';
 
 interface QuickInquiryModalProps {
   open: boolean;
@@ -66,17 +66,18 @@ export function QuickInquiryModal({ open, onClose, defaultGrade }: QuickInquiryM
 
     setSubmitting(true);
     setSubmitError('');
-    // Saved through Lakshya-backend (queued and retried automatically if it is briefly unreachable).
-    DataService.createInquiry({
-      studentName: studentName.trim() || `${parentName.trim()}'s child`,
-      parentName: parentName.trim(),
-      phone: phone.trim(),
-      email: email.trim(),
-      grade,
-      academicYear: '2026-27',
-      visitDate: visitDate || undefined,
-      notes: [message.trim(), 'Submitted via the website quick-enquiry popup.'].filter(Boolean).join('\n'),
-    })
+    // Saved by lakshya-backend as an admission inquiry (shows up in the admin console).
+    publicApi
+      .submitInquiry({
+        type: 'admission',
+        name: parentName.trim(),
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        grade: grade.slice(0, 40),
+        studentName: studentName.trim() || undefined,
+        message: [message.trim(), visitDate ? `Preferred campus visit: ${visitDate}` : '', 'Session 2026-27.'].filter(Boolean).join('\n'),
+        source: 'Enquire Now popup',
+      })
       .then(() => setSubmitted(true))
       .catch((err: Error) => setSubmitError(err.message || 'Could not send your enquiry. Please call us instead.'))
       .finally(() => setSubmitting(false));

@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
-import { useDataSync } from '../../services/useDataSync';
+import { useCallback, useEffect, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import {
   BadgeCheck,
   CalendarDays,
@@ -8,7 +7,11 @@ import {
   ClipboardPen,
   GraduationCap,
   HandHeart,
+  KeyRound,
+  LogIn,
+  LogOut,
   Mail,
+  MailCheck,
   MapPin,
   Mic,
   Search,
@@ -18,29 +21,32 @@ import {
 import { PageShell } from '../components/PageShell';
 import { Dialog } from '../components/Overlay';
 import { Arrow, Avatar, EmptyState } from '../components/ui';
-import { Link } from '../router';
+import { Link, navigate } from '../router';
 import { LinkedinIcon } from '../components/SocialIcons';
 import { HOUSES, SCHOOL } from '../data/content';
-import { DataService } from '../../services/dataService';
-import type { AlumniEvent, AlumniMember, LakshayaHouse } from '../../types';
+import { ApiError, onAuthChange } from '../../services/api';
+import { alumniApi, auth, publicApi, type AlumniEvent, type DirectoryEntry, type Me, type Story } from '../../services/schoolApi';
+
+// The alumni network runs on lakshya-backend: alumni register, confirm their email with a code,
+// the school approves them, then they log in to see the directory and register for events.
 
 export const ALUMNI_NAV = [
   { label: 'Overview', to: '/alumni' },
   { label: 'Directory', to: '/alumni/directory' },
-  { label: 'Register', to: '/alumni/register' },
   { label: 'Events', to: '/alumni/events' },
+  { label: 'Register', to: '/alumni/register' },
+  { label: 'Log in', to: '/alumni/login' },
 ];
 
 const FIRST_BATCH = 2015;
 const THIS_YEAR = new Date().getFullYear();
 const BATCHES = Array.from({ length: THIS_YEAR - FIRST_BATCH + 1 }, (_, i) => THIS_YEAR - i);
 const CLASSES = ['Nursery', 'Junior KG', 'Senior KG', ...Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`)];
-const HOUSE_NAMES = HOUSES.map((h) => h.name.replace(' House', '')) as LakshayaHouse[];
-const houseHex = (h: string) => HOUSES.find((x) => x.name.startsWith(h))?.hex ?? 'var(--navy)';
 
-const verifiedAlumni = () => DataService.getAlumni().filter((a) => a.status === 'verified');
-const today = () => new Date().toISOString().slice(0, 10);
-const fmtDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDateTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
 
 function Shell({ path, title, heading, lead, children }: { path: string; title: string; heading?: ReactElement; lead: string; children: ReactNode }) {
   return (
@@ -50,20 +56,74 @@ function Shell({ path, title, heading, lead, children }: { path: string; title: 
   );
 }
 
+// ---------- Alumni session (restored from the refresh cookie after a reload) ----------
+
+type SessionState = { status: 'loading' } | { status: 'out' } | { status: 'in'; me: Me };
+
+function useAlumniSession() {
+  const [s, setS] = useState<SessionState>({ status: 'loading' });
+  useEffect(() => {
+    let live = true;
+    auth.restore('alumni').then((me) => live && setS(me ? { status: 'in', me } : { status: 'out' }));
+    const off = onAuthChange((aud, signedIn) => {
+      if (aud === 'alumni' && !signedIn) setS({ status: 'out' });
+    });
+    return () => {
+      live = false;
+      off();
+    };
+  }, []);
+  const logout = useCallback(async () => {
+    await auth.logout('alumni');
+    setS({ status: 'out' });
+  }, []);
+  return { session: s, logout };
+}
+
+/** Shown on members-only pages when nobody is logged in. */
+function MembersOnly({ what }: { what: string }) {
+  return (
+    <div className="card navy" style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', padding: 'clamp(24px,4vw,40px)' }}>
+      <div style={{ maxWidth: 620 }}>
+        <span className="eyebrow light">
+          <ShieldCheck size={14} /> Alumni only
+        </span>
+        <h3 style={{ marginTop: 10, fontSize: 'clamp(1.3rem,2.4vw,1.7rem)' }}>Log in to see {what}.</h3>
+        <p style={{ marginTop: 8 }}>The {what} are visible only to alumni approved by the school, to keep everyone&apos;s details private.</p>
+      </div>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <Link to="/alumni/login" className="btn gold">
+          <LogIn /> Log in
+        </Link>
+        <Link to="/alumni/register" className="btn ghost-light">
+          Register
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function SignedInBar({ me, onLogout }: { me: Me; onLogout: () => void }) {
+  return (
+    <div className="alert info" style={{ marginBottom: 24, justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <span>
+        <BadgeCheck /> Logged in as <strong>{me.name}</strong>
+        {me.batchYear ? ` · Batch ${me.batchYear}` : ''}
+      </span>
+      <button type="button" className="btn ghost sm" onClick={onLogout}>
+        <LogOut /> Log out
+      </button>
+    </div>
+  );
+}
+
 // ---------- Overview ----------
 
 function Overview() {
-  const { version, ready } = useDataSync();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const alumni = useMemo(() => (ready ? verifiedAlumni() : []), [version]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const events = useMemo(() => (ready ? DataService.getAlumniEvents().filter((e) => e.date >= today()).slice(0, 2) : []), [version]);
-  const stats = [
-    { value: alumni.length, label: 'Verified alumni' },
-    { value: new Set(alumni.map((a) => a.batchYear)).size, label: 'Batches represented' },
-    { value: alumni.filter((a) => a.willingToMentor).length, label: 'Alumni mentors' },
-    { value: new Set(alumni.map((a) => `${a.city}|${a.country}`)).size, label: 'Cities' },
-  ];
+  const [stories, setStories] = useState<Story[]>([]);
+  useEffect(() => {
+    publicApi.alumniStories().then(setStories).catch(() => setStories([]));
+  }, []);
 
   return (
     <Shell
@@ -77,45 +137,38 @@ function Overview() {
       lead="The official alumni network of Lakshaya International School, Ahmedabad — for every student who once walked our campus, from Nursery to Grade 12."
     >
       <div className="stack" style={{ ['--gap' as string]: 'clamp(64px,8vw,104px)' }}>
-        {alumni.length ? (
-          <div className="stats" data-reveal>
-            {stats.map((s) => (
-              <div key={s.label}>
-                <strong>{s.value}</strong>
-                <span>{s.label}</span>
-              </div>
-            ))}
+        <div className="card navy" data-reveal style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', padding: 'clamp(24px,4vw,40px)' }}>
+          <div style={{ maxWidth: 620 }}>
+            <span className="eyebrow light">Now open</span>
+            <h3 style={{ marginTop: 10, fontSize: 'clamp(1.3rem,2.4vw,1.7rem)' }}>Join the network, or log in to find your batchmates.</h3>
+            <p style={{ marginTop: 8 }}>Register once, confirm your email, and the school approves you — then the directory and alumni events open up.</p>
           </div>
-        ) : (
-          <div className="card navy" data-reveal style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', padding: 'clamp(24px,4vw,40px)' }}>
-            <div style={{ maxWidth: 620 }}>
-              <span className="eyebrow light">Now open</span>
-              <h3 style={{ marginTop: 10, fontSize: 'clamp(1.3rem,2.4vw,1.7rem)' }}>Be the first from your batch to join.</h3>
-              <p style={{ marginTop: 8 }}>Register once, the school verifies your details, and you appear in the alumni directory.</p>
-            </div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <Link to="/alumni/register" className="btn gold">
               Register as alumni <Arrow />
             </Link>
+            <Link to="/alumni/login" className="btn ghost-light">
+              <LogIn /> Log in
+            </Link>
           </div>
-        )}
+        </div>
 
         <section>
           <div className="section-head" data-reveal>
             <div>
               <span className="eyebrow">How it works</span>
               <h2>One school. One network. Verified by us.</h2>
-              <p className="lead">
-                This network belongs to Lakshaya alone — every profile is checked by the school office against our records before it is published.
-              </p>
+              <p className="lead">This network belongs to Lakshaya alone — every member is approved by the school office before they can see or be seen in the directory.</p>
             </div>
           </div>
-          <div className="grid grid-3">
+          <div className="grid grid-4">
             {[
-              { icon: ClipboardPen, title: 'Register', text: 'Tell us the year you left, your last class and your house — and what you are doing now.' },
-              { icon: ShieldCheck, title: 'School verifies', text: 'The school office confirms you studied at Lakshaya. Nothing is published before that.' },
-              { icon: Users, title: 'Stay connected', text: 'Find batchmates in the directory, hear about reunions and give back to current students.' },
+              { icon: ClipboardPen, title: 'Register', text: 'Tell us the year you left, your last class and what you are doing now.' },
+              { icon: MailCheck, title: 'Confirm your email', text: 'We email you a 6-digit code. Enter it to confirm the address is yours.' },
+              { icon: ShieldCheck, title: 'School approves', text: 'The school office checks you studied at Lakshaya, then emails you.' },
+              { icon: Users, title: 'Stay connected', text: 'Log in to find batchmates, join reunions and give back to students.' },
             ].map((s, i) => (
-              <article key={s.title} className={`card hover${i === 1 ? ' navy' : ''}`} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}>
+              <article key={s.title} className={`card hover${i === 2 ? ' navy' : ''}`} data-reveal style={{ ['--d' as string]: `${i * 80}ms` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className="icon-badge">
                     <s.icon />
@@ -130,6 +183,31 @@ function Overview() {
             ))}
           </div>
         </section>
+
+        {stories.length > 0 && (
+          <section>
+            <div className="section-head" data-reveal>
+              <div>
+                <span className="eyebrow">Alumni stories</span>
+                <h2>Lakshayans making their mark</h2>
+              </div>
+            </div>
+            <div className="grid grid-3">
+              {stories.slice(0, 6).map((s, i) => (
+                <article key={s.id} className="card hover" data-reveal style={{ ['--d' as string]: `${i * 60}ms` }}>
+                  {s.image && <img src={s.image} alt="" style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover', borderRadius: 12, marginBottom: 14 }} />}
+                  <h3 style={{ fontSize: '1.1rem' }}>{s.title}</h3>
+                  {s.alumni?.name && (
+                    <p className="muted" style={{ marginTop: 6 }}>
+                      {s.alumni.name}
+                      {s.alumni.batchYear ? ` · Batch ${s.alumni.batchYear}` : ''}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="split" style={{ alignItems: 'start' }}>
           <div data-reveal>
@@ -166,149 +244,236 @@ function Overview() {
             </div>
           </div>
           <div className="grid grid-4">
-            {HOUSES.map((h, i) => {
-              const n = alumni.filter((a) => h.name.startsWith(a.house)).length;
-              return (
-                <Link key={h.name} to={`/alumni/directory?house=${h.name.split(' ')[0]}`} className="card hover house" style={{ ['--house' as string]: h.hex, ['--d' as string]: `${i * 60}ms` }} data-reveal>
-                  <span className="house-dot">{h.colour}</span>
-                  <h3>{h.name}</h3>
-                  <p className="muted">{n ? `${n} verified member${n === 1 ? '' : 's'}` : 'No alumni listed yet'}</p>
-                </Link>
-              );
-            })}
+            {HOUSES.map((h, i) => (
+              <div key={h.name} className="card hover house" style={{ ['--house' as string]: h.hex, ['--d' as string]: `${i * 60}ms` }} data-reveal>
+                <span className="house-dot">{h.colour}</span>
+                <h3>{h.name}</h3>
+              </div>
+            ))}
           </div>
-        </section>
-
-        <section>
-          <div className="section-head" data-reveal>
-            <div>
-              <span className="eyebrow">Upcoming</span>
-              <h2>Alumni events</h2>
-            </div>
-            <Link to="/alumni/events" className="text-link">
-              All events <Arrow />
-            </Link>
-          </div>
-          {events.length ? (
-            <div className="grid grid-2">
-              {events.map((e) => (
-                <EventCard key={e.id} event={e} compact />
-              ))}
-            </div>
-          ) : (
-            <EmptyState icon={CalendarDays} title="No alumni events scheduled right now">
-              Registered alumni will hear about the next reunion first.
-            </EmptyState>
-          )}
         </section>
       </div>
     </Shell>
   );
 }
 
-// ---------- Directory ----------
+// ---------- Log in ----------
 
-function Directory() {
-  const { version, ready } = useDataSync();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const alumni = useMemo(() => (ready ? verifiedAlumni() : []).sort((a, b) => b.batchYear - a.batchYear || a.fullName.localeCompare(b.fullName)), [version]);
-  const [q, setQ] = useState('');
-  const [batch, setBatch] = useState('All');
-  const [house, setHouse] = useState('All');
-  // ?house=Tagore links pre-select a house (read after mount: the URL isn't known during server rendering).
-  useEffect(() => {
-    const h = new URLSearchParams(window.location.search).get('house');
-    if (h && HOUSE_NAMES.includes(h as LakshayaHouse)) setHouse(h);
-  }, []);
-  const [mentorsOnly, setMentorsOnly] = useState(false);
-  const [picked, setPicked] = useState<AlumniMember | null>(null);
+function Login() {
+  const { session, logout } = useAlumniSession();
+  const [f, setF] = useState({ email: '', password: '' });
+  const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
 
-  const list = alumni.filter((a) => {
-    if (batch !== 'All' && String(a.batchYear) !== batch) return false;
-    if (house !== 'All' && a.house !== house) return false;
-    if (mentorsOnly && !a.willingToMentor) return false;
-    const n = q.trim().toLowerCase();
-    return !n || [a.fullName, a.currentRole, a.company, a.higherEducation, a.city, a.country].some((v) => v.toLowerCase().includes(n));
-  });
-  const batchesPresent = Array.from(new Set(alumni.map((a) => a.batchYear))).sort((a, b) => b - a);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^\S+@\S+\.\S+$/.test(f.email) || !f.password) {
+      setState({ busy: false, error: 'Enter your email and password.' });
+      return;
+    }
+    setState({ busy: true });
+    try {
+      const r = await auth.alumniLogin(f.email.trim().toLowerCase(), f.password);
+      if (r.signedIn) navigate('/alumni/directory');
+      else setState({ busy: false, error: 'Please check your email for a login code.' });
+    } catch (err) {
+      setState({ busy: false, error: errText(err) });
+    }
+  };
 
   return (
-    <Shell path="/alumni/directory" title="Alumni Directory" lead="Find your batchmates. Only alumni verified by the school are listed.">
-      {alumni.length ? (
+    <Shell path="/alumni/login" title="Alumni Log in" lead="For alumni approved by the school.">
+      <div className="two-col">
+        {session.status === 'in' ? (
+          <div className="card" style={{ padding: 'clamp(22px,4vw,44px)' }}>
+            <h3>You are logged in, {session.me.name.split(' ')[0]}.</h3>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 20 }}>
+              <Link to="/alumni/directory" className="btn red">
+                Open the directory <Arrow />
+              </Link>
+              <Link to="/alumni/events" className="btn ghost">
+                Alumni events
+              </Link>
+              <button type="button" className="btn ghost" onClick={logout}>
+                <LogOut /> Log out
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form className="card" onSubmit={submit} noValidate style={{ padding: 'clamp(22px,4vw,44px)' }}>
+            <h3>Log in</h3>
+            <div className="form-grid" style={{ marginTop: 20 }}>
+              <div className="field full">
+                <label htmlFor="al-email">Email</label>
+                <input id="al-email" type="email" autoComplete="email" className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} data-autofocus />
+              </div>
+              <div className="field full">
+                <label htmlFor="al-pass">Password</label>
+                <input id="al-pass" type="password" autoComplete="current-password" className="input" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+              </div>
+            </div>
+            {state.error && (
+              <div className="alert bad" role="alert" style={{ marginTop: 18 }}>
+                <CircleAlert /> <span>{state.error}</span>
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 20 }}>
+              <button type="submit" className="btn red" disabled={state.busy}>
+                <LogIn /> {state.busy ? 'Logging in…' : 'Log in'}
+              </button>
+              <Link to="/alumni/register" className="text-link">
+                New here? Register <Arrow />
+              </Link>
+            </div>
+          </form>
+        )}
+        <aside className="sticky-aside stack">
+          <div className="card navy">
+            <span className="icon-badge">
+              <KeyRound />
+            </span>
+            <h4 style={{ marginTop: 14 }}>Can&apos;t log in?</h4>
+            <p style={{ marginTop: 8, fontSize: '0.95rem' }}>
+              You can log in once you have confirmed your email and the school has approved your registration. Questions? Write to{' '}
+              <a href={`mailto:${SCHOOL.email}`} style={{ color: 'var(--gold)' }}>
+                {SCHOOL.email}
+              </a>
+              .
+            </p>
+          </div>
+        </aside>
+      </div>
+    </Shell>
+  );
+}
+
+// ---------- Directory (alumni only) ----------
+
+function Directory() {
+  const { session, logout } = useAlumniSession();
+  const [rows, setRows] = useState<DirectoryEntry[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [q, setQ] = useState('');
+  const [batch, setBatch] = useState('');
+  const [profession, setProfession] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [picked, setPicked] = useState<DirectoryEntry | null>(null);
+  const signedIn = session.status === 'in';
+
+  const load = useCallback(
+    async (p: number, append: boolean) => {
+      setBusy(true);
+      setError('');
+      try {
+        const r = await alumniApi.directory({ page: p, q: q.trim() || undefined, batch: batch ? Number(batch) : undefined, profession: profession.trim() || undefined });
+        setRows((prev) => (append ? [...prev, ...r.items] : r.items));
+        setTotal(r.meta?.total ?? r.items.length);
+        setTotalPages(r.meta?.totalPages ?? 1);
+        setPage(p);
+      } catch (e) {
+        setError(errText(e));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [q, batch, profession],
+  );
+
+  // Reload when filters change (debounced for typing).
+  useEffect(() => {
+    if (!signedIn) return;
+    const t = setTimeout(() => void load(1, false), 300);
+    return () => clearTimeout(t);
+  }, [signedIn, load]);
+
+  return (
+    <Shell path="/alumni/directory" title="Alumni Directory" lead="Find your batchmates. Only alumni approved by the school are listed.">
+      {session.status === 'loading' && <p className="muted">Loading…</p>}
+      {session.status === 'out' && <MembersOnly what="directory" />}
+      {session.status === 'in' && (
         <div>
-          <div className="toolbar">
+          <SignedInBar me={session.me} onLogout={logout} />
+          <form className="toolbar" onSubmit={(e) => e.preventDefault()}>
             <div className="search">
               <Search aria-hidden="true" />
               <label htmlFor="al-q" className="visually-hidden">
                 Search alumni
               </label>
-              <input id="al-q" className="input" type="search" placeholder="Search by name, work, study or city" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input id="al-q" className="input" type="search" placeholder="Search by name, work or study" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <label htmlFor="al-batch" className="visually-hidden">
               Batch
             </label>
             <select id="al-batch" className="input" style={{ width: 'auto', borderRadius: 999 }} value={batch} onChange={(e) => setBatch(e.target.value)}>
-              <option value="All">All batches</option>
-              {batchesPresent.map((b) => (
+              <option value="">All batches</option>
+              {BATCHES.map((b) => (
                 <option key={b} value={b}>
                   Batch {b}
                 </option>
               ))}
             </select>
-            <div className="seg" role="group" aria-label="Filter by house">
-              {['All', ...HOUSE_NAMES].map((h) => (
-                <button key={h} type="button" className={house === h ? 'on' : undefined} aria-pressed={house === h} onClick={() => setHouse(h)}>
-                  {h}
-                </button>
-              ))}
-            </div>
-            <label className="toggle">
-              <input type="checkbox" checked={mentorsOnly} onChange={(e) => setMentorsOnly(e.target.checked)} /> Mentors only
+            <label htmlFor="al-prof" className="visually-hidden">
+              Profession
             </label>
-          </div>
+            <input id="al-prof" className="input" style={{ width: 200, borderRadius: 999 }} placeholder="Profession" value={profession} onChange={(e) => setProfession(e.target.value)} />
+          </form>
           <p className="result-count" aria-live="polite" style={{ marginBottom: 16 }}>
-            Showing {list.length} of {alumni.length}
+            {busy && !rows.length ? 'Loading…' : `${total} alumni`}
           </p>
-          {list.length ? (
-            <div className="people">
-              {list.map((a, i) => (
-                <button key={a.id} type="button" className="person" onClick={() => setPicked(a)} aria-haspopup="dialog">
-                  <Avatar name={a.fullName} i={i} />
-                  <span>
-                    <strong>{a.fullName}</strong>
-                    <span>
-                      Batch {a.batchYear} · {a.house} House
-                    </span>
-                    <span>{[a.currentRole, a.company].filter(Boolean).join(' at ')}</span>
-                    {a.willingToMentor ? <span className="chip red">Mentor</span> : <span className="chip">{a.city}</span>}
-                  </span>
-                </button>
-              ))}
+          {error && (
+            <div className="alert bad" role="alert" style={{ marginBottom: 16 }}>
+              <CircleAlert /> <span>{error}</span>
             </div>
+          )}
+          {rows.length ? (
+            <>
+              <div className="people">
+                {rows.map((a, i) => (
+                  <button key={a.id} type="button" className="person" onClick={() => setPicked(a)} aria-haspopup="dialog">
+                    <Avatar name={a.name} i={i} />
+                    <span>
+                      <strong>{a.name}</strong>
+                      <span>
+                        Batch {a.batchYear}
+                        {a.lastClass ? ` · ${a.lastClass}` : ''}
+                      </span>
+                      <span>{[a.profession, a.organization].filter(Boolean).join(' at ')}</span>
+                      {a.city && <span className="chip">{a.city}</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {page < totalPages && (
+                <div style={{ textAlign: 'center', marginTop: 24 }}>
+                  <button type="button" className="btn ghost" disabled={busy} onClick={() => load(page + 1, true)}>
+                    {busy ? 'Loading…' : 'Show more'}
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
-            <EmptyState icon={Users} title="No alumni match these filters">
-              Try another batch or house, or clear the search.
-            </EmptyState>
+            !busy &&
+            !error && (
+              <EmptyState icon={Users} title={q || batch || profession ? 'No alumni match these filters' : 'The directory is just getting started'}>
+                {q || batch || profession ? 'Try another batch or clear the search.' : 'Approved alumni who choose to be listed will appear here.'}
+              </EmptyState>
+            )
           )}
         </div>
-      ) : (
-        <EmptyState icon={Users} title="The directory is just getting started">
-          <>
-            Verified alumni will appear here. <Link to="/alumni/register" style={{ color: 'var(--royal)', fontWeight: 600 }}>Register now</Link> to be among the first.
-          </>
-        </EmptyState>
       )}
 
       <Dialog open={!!picked} onClose={() => setPicked(null)} label="Alumni profile">
         {picked && (
           <div style={{ padding: 'clamp(24px,4vw,36px)' }}>
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', paddingRight: 40 }}>
-              <Avatar name={picked.fullName} i={alumni.indexOf(picked)} />
+              <Avatar name={picked.name} i={rows.indexOf(picked)} />
               <div>
                 <span className="eyebrow">
-                  <BadgeCheck size={14} /> Verified alumni
+                  <BadgeCheck size={14} /> Approved alumni
                 </span>
-                <h3 style={{ marginTop: 6 }}>{picked.fullName}</h3>
+                <h3 style={{ marginTop: 6 }}>{picked.name}</h3>
               </div>
             </div>
             {picked.bio && (
@@ -321,32 +486,30 @@ function Directory() {
                 [
                   ['Batch', String(picked.batchYear)],
                   ['Last class at Lakshaya', picked.lastClass],
-                  ['House', `${picked.house} House`],
-                  ['Currently', [picked.currentRole, picked.company].filter(Boolean).join(' at ')],
-                  ['Higher education', picked.higherEducation],
+                  ['Currently', [picked.profession, picked.organization].filter(Boolean).join(' at ')],
                   ['Based in', [picked.city, picked.country].filter(Boolean).join(', ')],
+                  ['Achievements', picked.achievements],
                 ] as const
               )
                 .filter(([, v]) => v)
                 .map(([k, v]) => (
                   <div key={k}>
                     <dt>{k}</dt>
-                    <dd style={k === 'House' ? { color: houseHex(picked.house) } : undefined}>{v}</dd>
+                    <dd>{v}</dd>
                   </div>
                 ))}
             </dl>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
-              {picked.linkedIn && (
-                <a className="btn sm" href={picked.linkedIn} target="_blank" rel="noopener noreferrer">
+              {picked.linkedin && (
+                <a className="btn sm" href={picked.linkedin} target="_blank" rel="noopener noreferrer">
                   <LinkedinIcon /> LinkedIn
                 </a>
               )}
-              {picked.shareContact && (
+              {picked.email && (
                 <a className="btn ghost sm" href={`mailto:${picked.email}`}>
                   <Mail /> {picked.email}
                 </a>
               )}
-              {picked.willingToMentor && <span className="chip red">Happy to mentor students</span>}
             </div>
           </div>
         )}
@@ -355,62 +518,119 @@ function Directory() {
   );
 }
 
-// ---------- Register ----------
+// ---------- Register (+ email code) ----------
 
-type RegForm = Omit<AlumniMember, 'id' | 'status' | 'submittedAt' | 'verifiedAt' | 'batchYear' | 'house'> & { batchYear: string; house: string; consent: boolean };
+type RegForm = {
+  name: string;
+  email: string;
+  password: string;
+  confirm: string;
+  phone: string;
+  batchYear: string;
+  lastClass: string;
+  city: string;
+  country: string;
+  profession: string;
+  organization: string;
+  linkedin: string;
+  consent: boolean;
+};
 
 const EMPTY_REG: RegForm = {
-  fullName: '', email: '', phone: '', batchYear: '', lastClass: '', house: '', currentRole: '', company: '', higherEducation: '',
-  city: '', country: 'India', linkedIn: '', willingToMentor: false, shareContact: false, bio: '', consent: false,
+  name: '', email: '', password: '', confirm: '', phone: '', batchYear: '', lastClass: '', city: '', country: 'India',
+  profession: '', organization: '', linkedin: '', consent: false,
 };
 
 function Register() {
   const [f, setF] = useState<RegForm>(EMPTY_REG);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'dup' | 'err'>('idle');
+  const [step, setStep] = useState<'form' | 'code' | 'done'>('form');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [challengeId, setChallengeId] = useState('');
+  const [code, setCode] = useState('');
+  const [doneMsg, setDoneMsg] = useState('');
   const set = <K extends keyof RegForm>(k: K, v: RegForm[K]) => setF((s) => ({ ...s, [k]: v }));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const err: Record<string, string> = {};
-    if (!f.fullName.trim()) err.fullName = 'Please enter your full name';
+    if (!f.name.trim()) err.name = 'Please enter your full name';
     if (!/^\S+@\S+\.\S+$/.test(f.email)) err.email = 'Please enter a valid email';
-    if (!/^[\d\s+-]{10,16}$/.test(f.phone.trim())) err.phone = 'Please enter a valid phone number';
+    if (f.phone.trim() && !/^[\d\s+-]{10,16}$/.test(f.phone.trim())) err.phone = 'Please enter a valid phone number';
+    if (f.password.length < 8) err.password = 'Use at least 8 characters';
+    if (f.confirm !== f.password) err.confirm = 'The passwords do not match';
     if (!f.batchYear) err.batchYear = 'Please choose the year you left';
-    if (!f.lastClass) err.lastClass = 'Please choose your last class';
-    if (!f.house) err.house = 'Please choose your house';
-    if (!f.city.trim()) err.city = 'Please enter your city';
-    if (f.linkedIn && !/^https?:\/\/(www\.)?linkedin\.com\//i.test(f.linkedIn.trim())) err.linkedIn = 'Please paste your full LinkedIn profile link';
+    if (f.linkedin && !/^https?:\/\//i.test(f.linkedin.trim())) err.linkedin = 'Please paste the full link, starting with https://';
     if (!f.consent) err.consent = 'Please confirm to continue';
     setErrors(err);
+    setError('');
     if (Object.keys(err).length) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>('.input.invalid, [aria-invalid="true"]')?.focus());
       return;
     }
-    const email = f.email.trim().toLowerCase();
-    if (DataService.getAlumni().some((a) => a.email.toLowerCase() === email && a.status !== 'rejected')) {
-      setState('dup');
-      return;
-    }
-    setState('busy');
+    setBusy(true);
     try {
-      const { consent: _consent, ...data } = f;
-      await DataService.registerAlumni({
-        ...data,
-        email,
-        fullName: f.fullName.trim(),
+      const opt = (v: string) => v.trim() || undefined;
+      const r = await auth.alumniRegister({
+        name: f.name.trim(),
+        email: f.email.trim().toLowerCase(),
+        password: f.password,
+        phone: opt(f.phone),
         batchYear: Number(f.batchYear),
-        house: f.house as LakshayaHouse,
-        linkedIn: f.linkedIn?.trim() || undefined,
+        lastClass: opt(f.lastClass),
+        city: opt(f.city),
+        country: opt(f.country),
+        profession: opt(f.profession),
+        organization: opt(f.organization),
+        linkedin: opt(f.linkedin),
       });
-      setState('done');
+      setChallengeId(r.challengeId);
+      setStep('code');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) {
-      setState(err instanceof Error && err.message === 'duplicate' ? 'dup' : 'err');
+    } catch (e2) {
+      if (e2 instanceof ApiError && Object.keys(e2.fieldErrors).length) setErrors(e2.fieldErrors);
+      setError(errText(e2));
+    } finally {
+      setBusy(false);
     }
   };
 
-  const field = (k: keyof RegForm, label: string, opts: { required?: boolean; type?: string; full?: boolean; placeholder?: string } = {}) => (
+  const verify = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{4,8}$/.test(code.trim())) {
+      setError('Enter the code from the email.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const r = await auth.alumniVerifyEmail(challengeId, code.trim());
+      setDoneMsg(r.message);
+      setStep('done');
+    } catch (e2) {
+      setError(errText(e2));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const r = await auth.alumniResendCode(f.email.trim().toLowerCase());
+      setChallengeId(r.challengeId);
+      setError('');
+      setCode('');
+    } catch (e2) {
+      setError(errText(e2));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const field = (k: keyof RegForm, label: string, opts: { required?: boolean; type?: string; full?: boolean; placeholder?: string; autoComplete?: string } = {}) => (
     <div className={`field${opts.full ? ' full' : ''}`}>
       <label htmlFor={`ar-${k}`}>
         {label}
@@ -420,6 +640,7 @@ function Register() {
         id={`ar-${k}`}
         type={opts.type ?? 'text'}
         placeholder={opts.placeholder}
+        autoComplete={opts.autoComplete}
         className={`input${errors[k] ? ' invalid' : ''}`}
         aria-invalid={!!errors[k] || undefined}
         value={f[k] as string}
@@ -433,27 +654,67 @@ function Register() {
     </div>
   );
 
-  if (state === 'done') {
+  if (step === 'done') {
     return (
       <Shell path="/alumni/register" title="Alumni Registration" lead="Welcome back to Lakshaya.">
         <div className="empty" style={{ maxWidth: 720, margin: '0 auto' }}>
           <span className="icon-badge" style={{ background: '#eaf5ee', color: '#1d5e36' }}>
             <CircleCheck />
           </span>
-          <h2>Thank you, {f.fullName.split(' ')[0]}!</h2>
-          <p>
-            Your registration (Batch {f.batchYear}, {f.house} House) has been sent to the school for verification. Once confirmed, your profile will appear in the
-            alumni directory.
-          </p>
+          <h2>Thank you, {f.name.split(' ')[0]}!</h2>
+          <p>{doneMsg || 'Email verified. The school will review your registration and email you once it is approved.'}</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Link to="/alumni" className="btn">
               Back to alumni
             </Link>
-            <Link to="/alumni/events" className="btn ghost">
-              See alumni events
+            <Link to="/alumni/login" className="btn ghost">
+              Log in after approval
             </Link>
           </div>
         </div>
+      </Shell>
+    );
+  }
+
+  if (step === 'code') {
+    return (
+      <Shell path="/alumni/register" title="Alumni Registration" lead="One more step: confirm your email.">
+        <form className="card" onSubmit={verify} noValidate style={{ padding: 'clamp(22px,4vw,44px)', maxWidth: 560, margin: '0 auto' }}>
+          <span className="icon-badge">
+            <MailCheck />
+          </span>
+          <h3 style={{ marginTop: 14 }}>Check your email</h3>
+          <p style={{ marginTop: 8 }}>
+            We sent a code to <strong>{f.email.trim().toLowerCase()}</strong>. Enter it below to confirm your email address.
+          </p>
+          <div className="field" style={{ marginTop: 20 }}>
+            <label htmlFor="ar-code">Verification code</label>
+            <input
+              id="ar-code"
+              className="input"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={8}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              data-autofocus
+              style={{ letterSpacing: '0.3em', fontSize: '1.2rem', maxWidth: 220 }}
+            />
+          </div>
+          {error && (
+            <div className="alert bad" role="alert" style={{ marginTop: 16 }}>
+              <CircleAlert /> <span>{error}</span>
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 20 }}>
+            <button type="submit" className="btn red" disabled={busy}>
+              {busy ? 'Checking…' : 'Confirm email'}
+            </button>
+            <button type="button" className="btn ghost sm" onClick={resend} disabled={busy}>
+              Send a new code
+            </button>
+          </div>
+        </form>
       </Shell>
     );
   }
@@ -464,7 +725,7 @@ function Register() {
         <form className="card" onSubmit={submit} noValidate style={{ padding: 'clamp(22px,4vw,44px)' }}>
           <h3>Your time at Lakshaya</h3>
           <div className="form-grid" style={{ marginTop: 20 }}>
-            {field('fullName', 'Full name (as in school records)', { required: true, full: true })}
+            {field('name', 'Full name (as in school records)', { required: true, full: true, autoComplete: 'name' })}
             <div className="field">
               <label htmlFor="ar-batchYear">
                 Year you left Lakshaya<span className="req" aria-hidden="true">*</span>
@@ -478,61 +739,32 @@ function Register() {
               {errors.batchYear && <span className="err" role="alert">{errors.batchYear}</span>}
             </div>
             <div className="field">
-              <label htmlFor="ar-lastClass">
-                Last class at Lakshaya<span className="req" aria-hidden="true">*</span>
-              </label>
-              <select id="ar-lastClass" className={`input${errors.lastClass ? ' invalid' : ''}`} value={f.lastClass} onChange={(e) => set('lastClass', e.target.value)} aria-invalid={!!errors.lastClass || undefined}>
+              <label htmlFor="ar-lastClass">Last class at Lakshaya</label>
+              <select id="ar-lastClass" className="input" value={f.lastClass} onChange={(e) => set('lastClass', e.target.value)}>
                 <option value="">Choose class</option>
                 {CLASSES.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>
-              {errors.lastClass && <span className="err" role="alert">{errors.lastClass}</span>}
-            </div>
-            <div className="field full">
-              <span className="label">
-                House<span style={{ color: 'var(--red)' }}>*</span>
-              </span>
-              <div className="choice-row" role="radiogroup" aria-label="House">
-                {HOUSE_NAMES.map((h) => (
-                  <label key={h} className="choice">
-                    <input type="radio" name="house" value={h} checked={f.house === h} onChange={() => set('house', h)} />
-                    <span style={{ gap: 8 }}>
-                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: houseHex(h), display: 'inline-block' }} /> {h}
-                    </span>
-                  </label>
-                ))}
-              </div>
-              {errors.house && <span className="err" role="alert">{errors.house}</span>}
             </div>
           </div>
 
           <h3 style={{ marginTop: 36 }}>Where you are now</h3>
           <div className="form-grid" style={{ marginTop: 20 }}>
-            {field('higherEducation', 'Higher education', { full: true, placeholder: 'e.g. B.Com, Gujarat University' })}
-            {field('currentRole', 'Current role', { placeholder: 'e.g. Student, Engineer' })}
-            {field('company', 'Organisation / college')}
-            {field('city', 'City', { required: true })}
+            {field('profession', 'Profession / course', { placeholder: 'e.g. Engineer, B.Com student' })}
+            {field('organization', 'Organisation / college')}
+            {field('city', 'City')}
             {field('country', 'Country')}
-            <div className="field full">
-              <label htmlFor="ar-bio">A line about you</label>
-              <textarea id="ar-bio" className="input" rows={3} maxLength={300} value={f.bio} onChange={(e) => set('bio', e.target.value)} placeholder="What you are doing now, or a favourite Lakshaya memory" />
-              <span className="hint">{300 - f.bio.length} characters left</span>
-            </div>
+            {field('linkedin', 'LinkedIn profile', { full: true, type: 'url', placeholder: 'https://www.linkedin.com/in/…' })}
           </div>
 
-          <h3 style={{ marginTop: 36 }}>Contact</h3>
+          <h3 style={{ marginTop: 36 }}>Your account</h3>
           <div className="form-grid" style={{ marginTop: 20 }}>
-            {field('email', 'Email', { required: true, type: 'email' })}
-            {field('phone', 'Mobile', { required: true, type: 'tel' })}
-            {field('linkedIn', 'LinkedIn profile', { full: true, type: 'url', placeholder: 'https://www.linkedin.com/in/…' })}
+            {field('email', 'Email', { required: true, type: 'email', autoComplete: 'email' })}
+            {field('phone', 'Mobile', { type: 'tel', autoComplete: 'tel' })}
+            {field('password', 'Password', { required: true, type: 'password', autoComplete: 'new-password', placeholder: 'At least 8 characters' })}
+            {field('confirm', 'Repeat password', { required: true, type: 'password', autoComplete: 'new-password' })}
             <div className="field full" style={{ gap: 12 }}>
-              <label className="toggle">
-                <input type="checkbox" checked={f.willingToMentor} onChange={(e) => set('willingToMentor', e.target.checked)} /> I am happy to mentor current students
-              </label>
-              <label className="toggle">
-                <input type="checkbox" checked={f.shareContact} onChange={(e) => set('shareContact', e.target.checked)} /> Show my email address in the alumni directory
-              </label>
               <label className="toggle">
                 <input type="checkbox" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} aria-invalid={!!errors.consent || undefined} /> I confirm I studied at Lakshaya
                 International School and agree to the school verifying these details.<span style={{ color: 'var(--red)' }}>*</span>
@@ -541,26 +773,14 @@ function Register() {
             </div>
           </div>
 
-          <div role="status" style={{ marginTop: 18 }}>
-            {state === 'dup' && (
-              <div className="alert info">
-                <CircleAlert />
-                <span>
-                  This email is already registered. If you need to update your details, write to <a href={`mailto:${SCHOOL.email}`}>{SCHOOL.email}</a>.
-                </span>
-              </div>
-            )}
-            {state === 'err' && (
-              <div className="alert bad">
-                <CircleAlert />
-                <span>
-                  Your registration could not be saved. Please try again or write to <a href={`mailto:${SCHOOL.email}`}>{SCHOOL.email}</a>.
-                </span>
-              </div>
-            )}
-          </div>
-          <button type="submit" className="btn red" style={{ marginTop: 20 }} disabled={state === 'busy'}>
-            {state === 'busy' ? 'Submitting…' : 'Submit for verification'}
+          {error && (
+            <div className="alert bad" role="alert" style={{ marginTop: 18 }}>
+              <CircleAlert />
+              <span>{error}</span>
+            </div>
+          )}
+          <button type="submit" className="btn red" style={{ marginTop: 20 }} disabled={busy}>
+            {busy ? 'Submitting…' : 'Register'}
           </button>
         </form>
         <aside className="sticky-aside stack">
@@ -570,7 +790,7 @@ function Register() {
             </span>
             <h4 style={{ marginTop: 14 }}>Your privacy</h4>
             <p style={{ marginTop: 8, fontSize: '0.95rem' }}>
-              Your phone number is never shown publicly. Your email is shown only if you choose. Nothing is published until the school verifies you.
+              Only approved alumni can see the directory, and you choose later whether your email, phone and city are shown.
             </p>
           </div>
           <div className="alert info">
@@ -585,11 +805,13 @@ function Register() {
   );
 }
 
-// ---------- Events ----------
+// ---------- Events (alumni only) ----------
 
-function EventCard({ event, compact, onRsvp }: { event: AlumniEvent; compact?: boolean; onRsvp?: () => void }) {
-  const d = new Date(`${event.date}T00:00:00`);
-  const past = event.date < today();
+function EventCard({ event, onRegister, onCancel, busy }: { event: AlumniEvent; onRegister?: () => void; onCancel?: () => void; busy?: boolean }) {
+  const d = new Date(event.startAt);
+  const past = d.getTime() < Date.now();
+  const full = event.capacity !== null && event.registeredCount >= event.capacity;
+  const mine = event.myRegistration?.status === 'registered';
   return (
     <article className="card hover" style={{ display: 'grid', gridTemplateColumns: '84px minmax(0,1fr)', gap: 20, opacity: past ? 0.75 : 1 }}>
       <div className="date-block">
@@ -598,26 +820,41 @@ function EventCard({ event, compact, onRsvp }: { event: AlumniEvent; compact?: b
         <span style={{ color: 'var(--muted)' }}>{d.getFullYear()}</span>
       </div>
       <div>
-        <span className={`chip${event.type === 'Homecoming' || event.type === 'Reunion' ? ' red' : ''}`}>{event.type}</span>
-        <h3 style={{ marginTop: 10, fontSize: '1.15rem' }}>{event.title}</h3>
+        <h3 style={{ fontSize: '1.15rem' }}>{event.title}</h3>
         <p className="muted" style={{ marginTop: 6, fontSize: '0.9rem' }}>
-          {fmtDate(event.date)}
-          {event.time ? ` · ${event.time}` : ''} · {event.location}
+          {fmtDateTime(event.startAt)}
+          {event.venue ? ` · ${event.venue}` : ''}
         </p>
-        {!compact && event.description && <p style={{ marginTop: 10 }}>{event.description}</p>}
+        {event.description && <p style={{ marginTop: 10 }}>{event.description}</p>}
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 14, flexWrap: 'wrap' }}>
-          {compact ? (
-            <Link to="/alumni/events" className="text-link">
-              Details & RSVP <Arrow />
-            </Link>
-          ) : past ? (
+          {past ? (
             <span className="chip">Past event</span>
+          ) : mine ? (
+            <>
+              <span className="chip red">
+                <CircleCheck size={14} /> You&apos;re registered
+              </span>
+              <button type="button" className="btn ghost sm" onClick={onCancel} disabled={busy}>
+                Cancel
+              </button>
+            </>
+          ) : !event.registrationOpen ? (
+            <span className="chip">Registration closed</span>
+          ) : full ? (
+            <span className="chip">Full</span>
           ) : (
-            <button type="button" className="btn red sm" onClick={onRsvp}>
-              RSVP
+            <button type="button" className="btn red sm" onClick={onRegister} disabled={busy}>
+              Register
             </button>
           )}
-          {event.rsvps.length > 0 && <span className="muted" style={{ fontSize: '0.85rem' }}>{event.rsvps.length} attending</span>}
+          {event.onlineLink && !past && (
+            <a className="text-link" href={event.onlineLink} target="_blank" rel="noopener noreferrer">
+              Join online <Arrow />
+            </a>
+          )}
+          <span className="muted" style={{ fontSize: '0.85rem' }}>
+            {event.registeredCount} attending{event.capacity ? ` · ${event.capacity} seats` : ''}
+          </span>
         </div>
       </div>
     </article>
@@ -625,111 +862,87 @@ function EventCard({ event, compact, onRsvp }: { event: AlumniEvent; compact?: b
 }
 
 function Events() {
-  const { version, ready } = useDataSync();
-  const [events, setEvents] = useState<AlumniEvent[]>([]);
-  useEffect(() => {
-    if (ready) setEvents(DataService.getAlumniEvents());
-  }, [version, ready]);
-  const [rsvpFor, setRsvpFor] = useState<AlumniEvent | null>(null);
-  const [r, setR] = useState({ name: '', email: '', batchYear: '' });
+  const { session, logout } = useAlumniSession();
+  const [events, setEvents] = useState<AlumniEvent[] | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const upcoming = events.filter((e) => e.date >= today());
-  const past = events.filter((e) => e.date < today()).reverse();
+  const signedIn = session.status === 'in';
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!rsvpFor) return;
-    if (!r.name.trim() || !/^\S+@\S+\.\S+$/.test(r.email) || !r.batchYear) {
-      setMsg({ ok: false, text: 'Please fill in your name, email and batch.' });
-      return;
+  const load = useCallback(() => {
+    alumniApi
+      .events()
+      .then(setEvents)
+      .catch((e) => {
+        setEvents([]);
+        setMsg({ ok: false, text: errText(e) });
+      });
+  }, []);
+  useEffect(() => {
+    if (signedIn) load();
+  }, [signedIn, load]);
+
+  const act = async (id: string, fn: () => Promise<unknown>, ok: string) => {
+    setBusyId(id);
+    setMsg(null);
+    try {
+      await fn();
+      setMsg({ ok: true, text: ok });
+      load();
+    } catch (e) {
+      setMsg({ ok: false, text: errText(e) });
+    } finally {
+      setBusyId(null);
     }
-    const ok = DataService.rsvpEvent(rsvpFor.id, { name: r.name.trim(), email: r.email, batchYear: Number(r.batchYear) });
-    setMsg(ok ? { ok: true, text: 'You are on the list — see you there!' } : { ok: false, text: 'This email has already responded to this event.' });
-    if (ok) setEvents(DataService.getAlumniEvents());
   };
+
+  const upcoming = (events ?? []).filter((e) => new Date(e.startAt).getTime() >= Date.now()).sort((a, b) => a.startAt.localeCompare(b.startAt));
+  const past = (events ?? []).filter((e) => new Date(e.startAt).getTime() < Date.now());
 
   return (
     <Shell path="/alumni/events" title="Alumni Events" lead="Reunions, homecomings and career talks hosted by the school.">
-      <div className="stack" style={{ ['--gap' as string]: '48px' }}>
-        {upcoming.length ? (
-          <div className="grid" style={{ gap: 16 }}>
-            {upcoming.map((e) => (
-              <EventCard
-                key={e.id}
-                event={e}
-                onRsvp={() => {
-                  setRsvpFor(e);
-                  setMsg(null);
-                }}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState icon={CalendarDays} title="No upcoming alumni events">
-            <>
-              New events will be announced here. <Link to="/alumni/register" style={{ color: 'var(--royal)', fontWeight: 600 }}>Register</Link> so the school can reach you.
-            </>
-          </EmptyState>
-        )}
-        {past.length > 0 && (
-          <section>
-            <h3 style={{ marginBottom: 16 }}>Past events</h3>
-            <div className="grid" style={{ gap: 16 }}>
-              {past.map((e) => (
-                <EventCard key={e.id} event={e} />
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-
-      <Dialog open={!!rsvpFor} onClose={() => setRsvpFor(null)} label="RSVP">
-        {rsvpFor && (
-          <form onSubmit={submit} style={{ padding: 'clamp(24px,4vw,36px)' }} noValidate>
-            <span className="eyebrow">RSVP</span>
-            <h3 style={{ marginTop: 8, paddingRight: 40 }}>{rsvpFor.title}</h3>
-            <p className="muted" style={{ marginTop: 6 }}>
-              {fmtDate(rsvpFor.date)}
-              {rsvpFor.time ? ` · ${rsvpFor.time}` : ''}
-            </p>
-            <div className="stack" style={{ ['--gap' as string]: '14px', marginTop: 20 }}>
-              <div className="field">
-                <label htmlFor="rv-name">Full name</label>
-                <input id="rv-name" className="input" value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} data-autofocus />
-              </div>
-              <div className="field">
-                <label htmlFor="rv-email">Email</label>
-                <input id="rv-email" type="email" className="input" value={r.email} onChange={(e) => setR({ ...r, email: e.target.value })} />
-              </div>
-              <div className="field">
-                <label htmlFor="rv-batch">Batch (year you left)</label>
-                <select id="rv-batch" className="input" value={r.batchYear} onChange={(e) => setR({ ...r, batchYear: e.target.value })}>
-                  <option value="">Choose year</option>
-                  {BATCHES.map((b) => (
-                    <option key={b}>{b}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
+      {session.status === 'loading' && <p className="muted">Loading…</p>}
+      {session.status === 'out' && <MembersOnly what="alumni events" />}
+      {session.status === 'in' && (
+        <div className="stack" style={{ ['--gap' as string]: '48px' }}>
+          <div>
+            <SignedInBar me={session.me} onLogout={logout} />
             {msg && (
-              <div className={`alert ${msg.ok ? 'ok' : 'bad'}`} role="status" style={{ marginTop: 16 }}>
+              <div className={`alert ${msg.ok ? 'ok' : 'bad'}`} role="status">
                 {msg.ok ? <CircleCheck /> : <CircleAlert />} <span>{msg.text}</span>
               </div>
             )}
-            <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
-              {msg?.ok ? (
-                <button type="button" className="btn" onClick={() => setRsvpFor(null)}>
-                  Done
-                </button>
-              ) : (
-                <button type="submit" className="btn red">
-                  Confirm RSVP
-                </button>
-              )}
+          </div>
+          {events === null ? (
+            <p className="muted">Loading events…</p>
+          ) : upcoming.length ? (
+            <div className="grid" style={{ gap: 16 }}>
+              {upcoming.map((e) => (
+                <EventCard
+                  key={e.id}
+                  event={e}
+                  busy={busyId === e.id}
+                  onRegister={() => act(e.id, () => alumniApi.registerForEvent(e.id), `You are registered for ${e.title}. See you there!`)}
+                  onCancel={() => act(e.id, () => alumniApi.cancelRegistration(e.id), 'Your registration was cancelled.')}
+                />
+              ))}
             </div>
-          </form>
-        )}
-      </Dialog>
+          ) : (
+            <EmptyState icon={CalendarDays} title="No upcoming alumni events">
+              New events will be announced here and by email.
+            </EmptyState>
+          )}
+          {past.length > 0 && (
+            <section>
+              <h3 style={{ marginBottom: 16 }}>Past events</h3>
+              <div className="grid" style={{ gap: 16 }}>
+                {past.map((e) => (
+                  <EventCard key={e.id} event={e} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
     </Shell>
   );
 }
@@ -737,8 +950,9 @@ function Events() {
 const PAGES: Record<string, () => ReactElement> = {
   '/alumni': Overview,
   '/alumni/directory': Directory,
-  '/alumni/register': Register,
   '/alumni/events': Events,
+  '/alumni/register': Register,
+  '/alumni/login': Login,
 };
 
 export const ALUMNI_PATHS = Object.keys(PAGES);
@@ -747,4 +961,3 @@ export function AlumniPage({ path }: { path: string }) {
   const Page = PAGES[path];
   return <Page />;
 }
-

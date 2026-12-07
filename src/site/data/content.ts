@@ -1,4 +1,5 @@
 // All copy below is taken from lakshayaschool.com (encoding and obvious spelling slips fixed only).
+import { ADMIN_URL, RESULTS_URL } from '../portal';
 
 export const SCHOOL = {
   name: 'Lakshaya International School',
@@ -98,17 +99,25 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Admissions', to: '/admissions', blurb: 'Admissions open for 2027-28' },
       { label: 'Inquiry Form', to: '/admissions/inquiry', blurb: 'Apply online in a few minutes' },
+      { label: 'Book a Campus Visit', to: '/admissions/visit', blurb: 'Pick a free time, confirmed by email' },
     ],
   },
-  { label: 'Achievements', to: '/achievements' },
+  {
+    label: 'School Life',
+    to: '/school-life',
+    items: [
+      { label: 'Calendar & News', to: '/school-life', blurb: 'Holidays, exams, events and the latest news' },
+      { label: 'Achievements', to: '/achievements', blurb: 'Medals, awards and proud moments' },
+      { label: 'Careers', to: '/updates/careers', blurb: 'Join our team — apply online' },
+    ],
+  },
   {
     label: 'Portals Hub',
     to: '/alumni',
     items: [
-      { label: 'Alumni Network Portal', to: '/alumni', blurb: 'Verified graduate network & reunions' },
-      { label: 'Student Results & Marksheets', to: '/#results', blurb: 'Lookup annual & board examinations' },
-      { label: 'Admin Command Hub', to: '/#admin', blurb: 'Admissions management & verifications' },
-      { label: 'FastAPI Backend Swagger', to: '/docs', blurb: 'Backend REST API schema & docs' },
+      { label: 'Alumni Network Portal', to: '/alumni', blurb: 'Register, log in and reconnect' },
+      { label: 'Student Results & Marksheets', to: RESULTS_URL, blurb: 'Student login and result-card check' },
+      { label: 'Staff Login', to: ADMIN_URL, blurb: 'Admin console for school staff' },
     ],
   },
   {

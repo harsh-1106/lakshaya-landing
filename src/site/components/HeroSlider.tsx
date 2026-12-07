@@ -22,7 +22,8 @@ import {
 import { Link } from '../router';
 import { SCHOOL } from '../data/content';
 import { useSiteUi } from './ui';
-import { DataService } from '../../services/dataService';
+import { publicApi } from '../../services/schoolApi';
+import { ApiError } from '../../services/api';
 import { useSlideshow } from './useSlideshow';
 import { CountUp } from './CountUp';
 
@@ -162,28 +163,29 @@ export function HeroSlider() {
   const [calcAge, setCalcAge] = useState(4);
   const calculated = getEligibility(calcAge);
 
-  const handleHeroFormSubmit = (e: FormEvent) => {
+  const [formBusy, setFormBusy] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  const handleHeroFormSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!formName.trim() || !formPhone.trim()) return;
+    setFormBusy(true);
+    setFormError('');
     try {
-      DataService.createInquiry({
-        studentName: `${formName}'s Child`,
-        parentName: formName,
-        phone: formPhone,
-        email: '',
+      await publicApi.submitInquiry({
+        type: 'admission',
+        name: formName.trim(),
+        phone: formPhone.trim(),
         grade: formGrade,
-        academicYear: '2026-27',
-        visitDate: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
-        notes: `Submitted via homepage hero enquiry card. Preferred grade: ${formGrade}.`,
-      }).catch((err) => console.warn('DataService inquiry sync:', err));
-
-      const stored = JSON.parse(localStorage.getItem('lis_quick_inquiries') || '[]');
-      stored.push({ id: Date.now(), parentName: formName, phone: formPhone, grade: formGrade, source: 'hero_card', timestamp: new Date().toISOString() });
-      localStorage.setItem('lis_quick_inquiries', JSON.stringify(stored));
+        message: 'Would like to book a campus walkthrough (session 2026-27).',
+        source: 'Homepage hero card',
+      });
+      setFormSuccess(true);
     } catch (err) {
-      console.warn(err);
+      setFormError(err instanceof ApiError ? err.message : 'Could not send your request. Please call us instead.');
+    } finally {
+      setFormBusy(false);
     }
-    setFormSuccess(true);
   };
 
   const phoneHref = `tel:${SCHOOL.phones[0].replace(/\s/g, '')}`;
@@ -363,8 +365,13 @@ export function HeroSlider() {
                           />
                         </div>
                       </div>
-                      <button type="submit" className="btn red lis-card-submit-btn">
-                        <span>Schedule campus visit</span>
+                      {formError && (
+                        <p role="alert" style={{ color: '#fecaca', fontSize: '0.85rem', margin: '0 0 8px' }}>
+                          {formError}
+                        </p>
+                      )}
+                      <button type="submit" className="btn red lis-card-submit-btn" disabled={formBusy}>
+                        <span>{formBusy ? 'Sending…' : 'Schedule campus visit'}</span>
                         <ArrowRight size={16} />
                       </button>
                       <div className="lis-card-footer-note">
@@ -475,16 +482,16 @@ export function HeroSlider() {
           </span>
           <ArrowRight size={16} className="lh-quick-arrow" />
         </button>
-        <button type="button" className="lh-quick-tile" onClick={() => openQuickEnquiry?.()}>
+        <Link to="/admissions/visit" className="lh-quick-tile">
           <span className="lh-quick-icon">
             <CalendarCheck size={20} />
           </span>
           <span className="lh-quick-text">
             <strong>Book a Visit</strong>
-            <small>Walk our 2-acre campus</small>
+            <small>Pick a free time slot</small>
           </span>
           <ArrowRight size={16} className="lh-quick-arrow" />
-        </button>
+        </Link>
         <Link to="/admissions" className="lh-quick-tile">
           <span className="lh-quick-icon">
             <ClipboardList size={20} />

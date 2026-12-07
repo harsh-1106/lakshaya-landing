@@ -1,11 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { PAGE_META } from '../data/pageMeta';
-import { Briefcase, FileText, Megaphone, Search, Trophy, Utensils } from 'lucide-react';
+import { FileText, Megaphone, Search, Trophy, Utensils } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { DocCard, EmptyState, FeaturePhotos } from '../components/ui';
-import { LEAVING_CERTIFICATES, QUICK_LINKS, SCHOOL } from '../data/content';
+import { LEAVING_CERTIFICATES, QUICK_LINKS } from '../data/content';
 import { PAGE_IMAGES } from '../data/generated';
 import { RESULTS_URL } from '../portal';
+import { Careers, PostList } from '../components/CmsBlocks';
 
 function ActivitySchedule() {
   return (
@@ -33,14 +34,8 @@ const empty = (icon: typeof FileText, title: string, text: ReactElement | string
   </EmptyState>
 );
 
-const Circulars = empty(Megaphone, 'No circulars right now', 'New circulars from the school will be listed here.');
-const Careers = empty(
-  Briefcase,
-  'No openings listed right now',
-  <>
-    Current openings will be listed here. You can also write to <a href={`mailto:${SCHOOL.email}`} style={{ color: 'var(--royal)', fontWeight: 600 }}>{SCHOOL.email}</a>.
-  </>,
-);
+// Circulars and food menus are posts managed in the admin console; careers come from the jobs module.
+const Circulars = () => <PostList type="circular" icon={Megaphone} emptyTitle="No circulars right now" empty="New circulars from the school will be listed here." />;
 const Results = empty(
   Trophy,
   'No results published here yet',
@@ -48,7 +43,7 @@ const Results = empty(
     Students can also check results in the <a href={RESULTS_URL} style={{ color: 'var(--royal)', fontWeight: 600 }}>Result Portal</a>.
   </>,
 );
-const FoodMenu = empty(Utensils, 'No food menu published yet', 'The weekly food menu will appear here once it is released.');
+const FoodMenu = () => <PostList type="food_menu" icon={Utensils} emptyTitle="No food menu published yet" empty="The weekly food menu will appear here once it is released." />;
 
 function LeavingCertificate() {
   const [by, setBy] = useState<'Name' | 'Standard'>('Name');

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement, useEffect } from 'react';
 import { PAGE_META } from '../data/pageMeta';
 import { BookOpen, CalendarDays, Hourglass, LayoutGrid, MessagesSquare, Search, Users } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
@@ -6,6 +6,7 @@ import { Dialog } from '../components/Overlay';
 import { Avatar, EmptyState, FeaturePhotos } from '../components/ui';
 import { NAV } from '../data/content';
 import { FACULTY, PAGE_IMAGES, type FacultyMember } from '../data/generated';
+import { siteApi } from '../../services/contentApi';
 
 const SIBLINGS = NAV.find((g) => g.label === 'Our People')!.items!;
 
@@ -35,19 +36,48 @@ function roleLine(m: FacultyMember) {
   return known(m.standard) && m.standard.toUpperCase() !== m.designation.toUpperCase() ? `${main} · ${m.standard}` : main;
 }
 
+/** Faculty managed in the admin console (lakshya-backend); the published list is used until staff add any. */
+function useFaculty(): FacultyMember[] {
+  const [list, setList] = useState<FacultyMember[]>(FACULTY);
+  useEffect(() => {
+    siteApi
+      .people('faculty')
+      .then((people) => {
+        if (!people.length) return;
+        setList(
+          people.map((p) => ({
+            name: p.name,
+            designation: p.designation,
+            standard: p.designation,
+            subject: p.department,
+            qualification: p.qualification,
+            section: p.bio,
+            joined: '',
+            batch: '',
+            medium: '',
+            experience: p.experience,
+          })),
+        );
+      })
+      .catch(() => undefined);
+  }, []);
+  return list;
+}
+
 function FacultyDirectory() {
+  const faculty = useFaculty();
   const [q, setQ] = useState('');
   const [role, setRole] = useState<(typeof ROLE_FILTERS)[number]>('All');
   const [picked, setPicked] = useState<FacultyMember | null>(null);
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return FACULTY.map((m, i) => ({ m, i })).filter(({ m }) => {
+    return faculty.map((m, i) => ({ m, i })).filter(({ m }) => {
       if (role !== 'All' && roleOf(m) !== role) return false;
       if (!needle) return true;
       return [m.name, m.subject, m.qualification, m.designation].some((v) => v.toLowerCase().includes(needle));
     });
-  }, [q, role]);
+  }, [q, role, faculty]);
 
   return (
     <div className="stack" style={{ ['--gap' as string]: '56px' }}>
@@ -99,7 +129,7 @@ function FacultyDirectory() {
           </div>
         </div>
         <p className="result-count" aria-live="polite" style={{ marginBottom: 16 }}>
-          Showing {list.length} of {FACULTY.length}
+          Showing {list.length} of {faculty.length}
         </p>
         {list.length ? (
           <div className="people">
@@ -129,7 +159,7 @@ function FacultyDirectory() {
         {picked && (
           <div style={{ padding: 'clamp(24px,4vw,36px)' }}>
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', paddingRight: 40 }}>
-              <Avatar name={picked.name} i={FACULTY.indexOf(picked)} />
+              <Avatar name={picked.name} i={faculty.indexOf(picked)} />
               <div>
                 <span className="eyebrow">Faculty details</span>
                 <h3 style={{ marginTop: 6 }}>{picked.name}</h3>

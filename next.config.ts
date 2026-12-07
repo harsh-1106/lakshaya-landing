@@ -1,8 +1,9 @@
 import type { NextConfig } from 'next';
 
-// Lakshya-backend (FastAPI). In development the site proxies /api and /docs to it so the
-// browser talks to one origin. In production set BACKEND_URL (server) or NEXT_PUBLIC_API_URL.
-const BACKEND_URL = (process.env.BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+// lakshya-backend (Node.js, /api/v1). The site proxies /api to it so the browser talks to one
+// origin (needed for the login refresh cookie). In production set BACKEND_URL, or
+// NEXT_PUBLIC_API_URL to call the API directly.
+const BACKEND_URL = (process.env.BACKEND_URL || 'http://127.0.0.1:5000').replace(/\/$/, '');
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -11,8 +12,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: '/api/:path*', destination: `${BACKEND_URL}/api/:path*` },
-      { source: '/docs', destination: `${BACKEND_URL}/docs` },
-      { source: '/openapi.json', destination: `${BACKEND_URL}/openapi.json` },
     ];
   },
 };

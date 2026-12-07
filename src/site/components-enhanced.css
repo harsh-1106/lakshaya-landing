@@ -3144,3 +3144,826 @@
     display: none;
   }
 }
+
+/* =====================================================================
+   Campus-visit booking (/admissions/visit)
+   ===================================================================== */
+.lis .visit-hosts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.lis .visit-host {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lis .visit-host span {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.lis .visit-host.on,
+.lis .visit-host:hover {
+  border-color: var(--navy);
+  box-shadow: 0 10px 24px -14px rgba(11, 44, 107, 0.4);
+}
+
+.lis .visit-days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(74px, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+}
+
+.lis .visit-day {
+  scroll-snap-align: start;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  color: var(--navy);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.lis .visit-day span {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.lis .visit-day strong {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+
+.lis .visit-day small {
+  font-size: 0.72rem;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.lis .visit-day:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--navy);
+}
+
+.lis .visit-day.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+.lis .visit-day.on span,
+.lis .visit-day.on small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.lis .visit-day.off {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lis .visit-day.off small {
+  color: var(--muted);
+}
+
+.lis .visit-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.lis .visit-time {
+  min-width: 96px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lis .visit-time:hover {
+  border-color: var(--red);
+}
+
+.lis .visit-time.on {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.lis .visit-summary ul {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.lis .visit-summary li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.lis .visit-summary li.set {
+  opacity: 1;
+}
+
+.lis .visit-summary li svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.lis .visit-steps {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+.lis .visit-done h2 {
+  margin-top: 8px;
+}
+
+/* =====================================================================
+   Live calendar + feed (/school-life, homepage)
+   ===================================================================== */
+.lis .live-cal {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: 0 20px 50px -30px rgba(11, 44, 107, 0.35);
+}
+
+.lis .live-cal.compact {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.lis .live-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lis .live-cal-head h3 {
+  margin: 0;
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+}
+
+.lis .live-cal-nav {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.lis .live-cal-nav:hover {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.lis .live-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.lis .live-cal-legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.lis .live-cal-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cat, var(--navy));
+}
+
+.lis .live-cal-legend button.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+.lis .live-cal.compact .live-cal-legend {
+  display: none;
+}
+
+.lis .live-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.lis .live-cal-wd {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lis .live-cal-cell {
+  position: relative;
+  min-height: 92px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: stretch;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--parchment, #faf7f2);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.lis .live-cal.compact .live-cal-cell {
+  min-height: 0;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+
+.lis .live-cal-cell .n {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--navy);
+}
+
+.lis .live-cal-cell.out {
+  opacity: 0.4;
+}
+
+.lis .live-cal-cell.today .n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #ffffff;
+}
+
+.lis .live-cal-cell:hover {
+  border-color: var(--line-strong, #d9cfc0);
+}
+
+.lis .live-cal-cell.on {
+  border-color: var(--navy);
+  background: #ffffff;
+  box-shadow: 0 6px 16px -10px rgba(11, 44, 107, 0.5);
+}
+
+.lis .live-cal-chip {
+  display: block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border-left: 3px solid var(--cat);
+  background: color-mix(in srgb, var(--cat) 12%, #ffffff);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lis .live-cal-dots {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+}
+
+.lis .live-cal-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.lis .live-cal-day {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.lis .live-cal-day h4 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.lis .live-cal-day ul,
+.lis .live-cal-upcoming ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.lis .live-cal-day li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 4px solid var(--cat);
+  background: color-mix(in srgb, var(--cat) 8%, #ffffff);
+}
+
+.lis .live-cal-day li strong {
+  display: block;
+  color: var(--navy);
+}
+
+.lis .live-cal-day li span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.lis .live-cal-day li p {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+
+.lis .live-cal-upcoming {
+  margin-top: 18px;
+}
+
+.lis .live-cal-upcoming h4 {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lis .live-cal-upcoming button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 10px 110px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lis .live-cal-upcoming button:hover {
+  background: var(--parchment, #faf7f2);
+}
+
+.lis .live-cal-upcoming i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat);
+}
+
+.lis .live-cal-upcoming span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.lis .life-feed {
+  display: grid;
+  gap: 16px;
+}
+
+.lis .life-post {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+}
+
+.lis .life-post.has-img {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.lis .life-post img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.lis .life-post h3 {
+  margin: 6px 0;
+  font-size: 1.15rem;
+}
+
+.lis .life-post-meta {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.lis .life-post-body {
+  margin: 8px 0;
+  line-height: 1.65;
+}
+
+.lis .life-post-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 720px) {
+  .lis .live-cal-cell {
+    min-height: 0;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+  }
+  .lis .live-cal-chip {
+    display: none;
+  }
+  .lis .life-post.has-img {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================================
+   Careers
+   ===================================================================== */
+.lis .job-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lis .job-head h3 {
+  margin: 0;
+}
+
+.lis .job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.lis .job-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lis .cv-drop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  border: 2px dashed var(--line-strong, #d9cfc0);
+  border-radius: 14px;
+  background: var(--parchment, #faf7f2);
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lis .cv-drop:hover {
+  border-color: var(--navy);
+}
+
+/* =====================================================================
+   Live albums + story viewer (gallery)
+   ===================================================================== */
+.lis .live-albums {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 240px);
+  gap: 16px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scroll-snap-type: x proximity;
+}
+
+.lis .live-album {
+  scroll-snap-align: start;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 0;
+  background: var(--navy);
+  cursor: pointer;
+  text-align: left;
+}
+
+.lis .live-album img,
+.lis .live-album-ph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.lis .live-album-ph {
+  background: linear-gradient(135deg, var(--navy), #1e4fa1);
+}
+
+.lis .live-album:hover img {
+  transform: scale(1.06);
+}
+
+.lis .live-album-ring {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+
+.lis .live-album-body {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 40px 14px 14px;
+  background: linear-gradient(180deg, transparent, rgba(5, 17, 42, 0.9));
+  color: #ffffff;
+  display: grid;
+  gap: 4px;
+}
+
+.lis .live-album-body span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.lis .story {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #05112a;
+  color: #ffffff;
+  animation: storyIn 0.25s ease both;
+}
+
+@keyframes storyIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.lis .story-top {
+  padding: 12px 16px 8px;
+}
+
+.lis .story-bars {
+  display: flex;
+  gap: 4px;
+}
+
+.lis .story-bars span {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.lis .story-bars span.done {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.lis .story-bars i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #ffffff;
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: storyFill linear forwards;
+  animation-play-state: paused;
+}
+
+.lis .story-bars i.run {
+  animation-play-state: running;
+}
+
+@keyframes storyFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.lis .story-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lis .story-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.lis .story-head strong {
+  display: block;
+}
+
+.lis .story-head span {
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
+.lis .story-head button,
+.lis .story-nav {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.lis .story-head button:hover,
+.lis .story-nav:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.lis .story-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0 64px;
+}
+
+.lis .story-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  animation: storyImg 0.4s ease both;
+}
+
+@keyframes storyImg {
+  from { opacity: 0; transform: scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+
+.lis .story-stage iframe {
+  width: min(100%, 960px);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+}
+
+.lis .story-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lis .story-nav.prev {
+  left: 12px;
+}
+
+.lis .story-nav.next {
+  right: 12px;
+}
+
+.lis .story-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  max-width: min(90%, 720px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(5, 17, 42, 0.7);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.lis .story-msg {
+  opacity: 0.8;
+}
+
+.lis .story-strip {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 16px;
+  overflow-x: auto;
+  justify-content: center;
+}
+
+.lis .story-strip button {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.lis .story-strip button.on {
+  border-color: var(--gold);
+  opacity: 1;
+}
+
+.lis .story-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 720px) {
+  .lis .story-stage {
+    padding: 0 8px;
+  }
+  .lis .story-nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lis .story,
+  .lis .story-stage img {
+    animation: none;
+  }
+}

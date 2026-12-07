@@ -15,7 +15,7 @@ import {
   Pause,
   Play
 } from 'lucide-react';
-import { SectionHead, useSiteUi } from './ui';
+import { useSiteUi } from './ui';
 import { useSlideshow } from './useSlideshow';
 import { Link } from '../router';
 
@@ -179,7 +179,7 @@ export function DevelopmentalPentagonSection() {
 
   return (
     <section
-      className="section bg-white lis-pentagon-section"
+      className="section bg-white lis-pentagon-section lis-5d-frame"
       id="developmental-pentagon"
       ref={show.rootRef}
       aria-roledescription="carousel"
@@ -187,15 +187,16 @@ export function DevelopmentalPentagonSection() {
     >
       <div className="wrap">
         <div className="lis-pentagon-header-wrap">
-          <SectionHead
-            eyebrow="The Lakshaya Developmental Pentagon"
-            title={
-              <>
+          <div className="lis-5d-head" data-reveal>
+            <div>
+              <span className="eyebrow">The Lakshaya Developmental Pentagon</span>
+              <h2>
                 Nurturing the <em>Whole Child</em> in 5 Dimensions
-              </>
-            }
-            intro="Inspired by ancient Indian wisdom and 21st-century pedagogy: a child's intellect, body, emotions, creativity, and values grow in complete harmony."
-            action={
+              </h2>
+              <p className="lis-5d-intro">
+                Inspired by ancient Indian wisdom and 21st-century pedagogy: a child&apos;s intellect, body, emotions, creativity and values grow in harmony.
+              </p>
+            </div>
               <div className="lis-pentagon-controls">
                 <button type="button" className="lis-arrow-btn light" onClick={show.prev} aria-label="Previous dimension">
                   <ChevronLeft size={18} />
@@ -218,8 +219,7 @@ export function DevelopmentalPentagonSection() {
                   </button>
                 )}
               </div>
-            }
-          />
+          </div>
 
           <div className="lis-pentagon-tabs-bar" ref={tabsRef} role="tablist" aria-label="Developmental dimensions" onKeyDown={show.onTabKeyDown}>
             {PILLARS.map((p, idx) => {
@@ -296,14 +296,6 @@ export function DevelopmentalPentagonSection() {
                     </ul>
                   </div>
 
-                  <blockquote className="lis-stage-quote">
-                    <Quote size={18} className="quote-mark" style={{ color: p.color }} />
-                    <div>
-                      <p>“{p.quote}”</p>
-                      <cite>— {p.quoteAuthor}</cite>
-                    </div>
-                  </blockquote>
-
                   <div className="lis-stage-actions">
                     <button type="button" className="btn red" onClick={() => openQuickEnquiry?.()}>
                       <span>Inquire for Admissions</span>
@@ -359,6 +351,12 @@ export function DevelopmentalPentagonSection() {
                   <strong>{current.signatureFacility}</strong>
                 </div>
               </div>
+
+              <blockquote className="lis-stage-quote-overlay" key={`quote-${current.id}`}>
+                <Quote size={18} className="quote-mark" />
+                <p>“{current.quote}”</p>
+                <cite>— {current.quoteAuthor}</cite>
+              </blockquote>
 
               <div className="lis-stage-dots" role="group" aria-label="Choose a dimension">
                 {PILLARS.map((p, idx) => (
