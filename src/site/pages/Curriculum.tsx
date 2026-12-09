@@ -2,11 +2,12 @@ import { useState, type ReactElement } from 'react';
 import { PAGE_META } from '../data/pageMeta';
 import { Brain, Hand, Layers, Plus, Sparkles } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
+import { DevelopmentalPentagonSection } from '../components/DevelopmentalPentagonSection';
 import { PhotoMasonry } from '../components/ui';
-import { INTELLIGENCES, NAV, RESEARCHED } from '../data/content';
+import { INTELLIGENCES, SECTIONS, RESEARCHED } from '../data/content';
 import { PAGE_IMAGES } from '../data/generated';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Curriculum')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Curriculum')!.items!;
 
 function Objectives() {
   return (
@@ -207,7 +208,7 @@ export function CurriculumPage({ path }: { path: string }) {
   const page = PAGES[path];
   const Body = page.body;
   return (
-    <PageShell group="Curriculum" title={page.title} lead={page.lead} siblings={SIBLINGS} path={path} heroImage={page.hero}>
+    <PageShell group="Curriculum" title={page.title} lead={page.lead} siblings={SIBLINGS} path={path} heroImage={page.hero} after={path === '/curriculum/areas-of-development' ? <DevelopmentalPentagonSection /> : undefined}>
       <Body />
     </PageShell>
   );

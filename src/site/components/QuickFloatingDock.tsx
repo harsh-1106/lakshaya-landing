@@ -1,73 +1,100 @@
-import { useState, useEffect } from 'react';
-import { MessageSquare, Phone, ArrowUp, Calendar } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, MessageCircle, MessageSquare, Phone, Send, X } from 'lucide-react';
 import { SCHOOL } from '../data/content';
+import { usePath } from '../router';
 import { useSiteUi } from './ui';
 
+/**
+ * One friendly "Need help?" button in the corner. Opening it shows the three ways to reach
+ * the school: call, WhatsApp, or send an enquiry. A small back-to-top button appears after scrolling.
+ */
 export function QuickFloatingDock() {
-  const [showScroll, setShowScroll] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [showTop, setShowTop] = useState(false);
   const { openQuickEnquiry } = useSiteUi();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const path = usePath();
+
+  useEffect(() => setOpen(false), [path]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setShowScroll(window.scrollY > 400);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const whatsappUrl = `https://wa.me/919099785000?text=${encodeURIComponent(
-    'Hello Lakshaya Admissions, I would like to inquire about admissions for academic year 2027-28.'
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', off);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', off);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  const whatsapp = `https://wa.me/${SCHOOL.phones[0].replace(/\D/g, '')}?text=${encodeURIComponent(
+    `Hello Lakshaya, I would like to know more about admissions for ${SCHOOL.admissionsYear}.`,
   )}`;
 
   return (
-    <div className="lis-floating-dock-container" aria-label="Quick contact and admissions actions">
-      {/* Scroll to Top */}
+    <div className="pl-help" ref={ref}>
       <button
         type="button"
-        className={`lis-dock-action-btn to-top${showScroll ? ' visible' : ''}`}
+        className={`pl-help-top${showTop ? ' show' : ''}`}
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        aria-label="Scroll back to top"
+        aria-label="Back to top"
+        tabIndex={showTop ? 0 : -1}
       >
         <ArrowUp size={18} />
       </button>
 
-      {/* WhatsApp Quick Chat */}
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="lis-dock-action-btn whatsapp"
-        aria-label="Chat directly on WhatsApp"
-        title="Chat with Admissions on WhatsApp"
-      >
-        <MessageSquare size={20} />
-        <span className="lis-dock-tooltip">WhatsApp Us</span>
-      </a>
+      {open && (
+        <div className="pl-help-panel" role="dialog" aria-label="Contact the school">
+          <strong>How can we help?</strong>
+          <a href={`tel:${SCHOOL.phones[0].replace(/\s/g, '')}`} className="pl-help-opt">
+            <span style={{ background: '#1E4FA1' }}>
+              <Phone size={18} />
+            </span>
+            <span>
+              Call the school
+              <small>{SCHOOL.phones[0]}</small>
+            </span>
+          </a>
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="pl-help-opt">
+            <span style={{ background: '#25a244' }}>
+              <MessageSquare size={18} />
+            </span>
+            <span>
+              Chat on WhatsApp
+              <small>Message the admissions team</small>
+            </span>
+          </a>
+          <button
+            type="button"
+            className="pl-help-opt"
+            onClick={() => {
+              setOpen(false);
+              openQuickEnquiry?.();
+            }}
+          >
+            <span style={{ background: '#D7271E' }}>
+              <Send size={18} />
+            </span>
+            <span>
+              Send an enquiry
+              <small>We&apos;ll get back to you</small>
+            </span>
+          </button>
+        </div>
+      )}
 
-      {/* Phone Call Quick */}
-      <a
-        href={`tel:${SCHOOL.phones[0].replace(/\s/g, '')}`}
-        className="lis-dock-action-btn phone"
-        aria-label={`Call Admissions at ${SCHOOL.phones[0]}`}
-        title={`Call ${SCHOOL.phones[0]}`}
-      >
-        <Phone size={18} />
-        <span className="lis-dock-tooltip">Call Admissions</span>
-      </a>
-
-      {/* Sticky Admissions Enquiry Pill */}
-      <button
-        type="button"
-        className="lis-floating-enquire-pill"
-        onClick={() => openQuickEnquiry?.()}
-        aria-label="Open Admissions 2027-28 Quick Inquiry"
-      >
-        <span className="lis-fep-glow" />
-        <Calendar size={16} />
-        <span className="lis-fep-text">
-          <strong>Enquire Now</strong>
-          <small>Admissions 2027-28</small>
-        </span>
+      <button type="button" className={`pl-help-btn${open ? ' open' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? 'Close help' : 'Need help? Contact the school'}>
+        {open ? <X size={22} /> : <MessageCircle size={22} />}
+        <span>{open ? 'Close' : 'Need help?'}</span>
       </button>
     </div>
   );

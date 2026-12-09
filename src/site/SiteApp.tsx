@@ -3,7 +3,9 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useState, type ReactElement } from 'react';
 import './site.css';
 import './components-enhanced.css';
-import './playful.css';
+import './premium.css';
+import './home.css';
+import './pages.css';
 import { RouterBridge, legacyRedirect, navigate, usePath } from './router';
 import { configureBackend } from '../services/api';
 
@@ -17,6 +19,7 @@ import { SiteUiContext } from './components/ui';
 import { QuickInquiryModal } from './components/QuickInquiryModal';
 import { QuickFloatingDock } from './components/QuickFloatingDock';
 import { ScrollProgress } from './components/ScrollProgress';
+import { PageCurtain, useParallax } from './components/Fx';
 import { HomePage } from './pages/Home';
 import { ABOUT_PATHS, AboutPage } from './pages/About';
 import { CURRICULUM_PATHS, CurriculumPage } from './pages/Curriculum';
@@ -155,6 +158,7 @@ export function SiteApp() {
   }, [path]);
 
   useReveal(path);
+  useParallax(path);
 
   return (
     <SiteUiContext.Provider value={ui}>
@@ -170,6 +174,7 @@ export function SiteApp() {
         </main>
         <Footer />
         <QuickFloatingDock />
+        <PageCurtain path={path} />
         <FastFacts open={facts} onClose={() => setFacts(false)} />
         <VideoDialog open={video} onClose={() => setVideo(false)} />
         <QuickInquiryModal

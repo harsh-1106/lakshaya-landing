@@ -1,10 +1,11 @@
 import { ClipboardList, FileCheck2, Mail, MessageCircleOff, Send } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
+import { ParentFaq } from '../components/ParentFaq';
 import { Link } from '../router';
 import { Arrow, VideoCard } from '../components/ui';
-import { DISCLOSURE_DOCS, NAV, PROGRAMS, SCHOOL } from '../data/content';
+import { DISCLOSURE_DOCS, SECTIONS, PROGRAMS, SCHOOL } from '../data/content';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Admissions')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Admissions')!.items!;
 
 const STEPS = [
   { icon: ClipboardList, title: 'Fill the application form', text: 'Parents will be required to fill out an Application Form. It can be downloaded from the website or obtained from the Lakshaya International School office.' },
@@ -129,6 +130,8 @@ export function AdmissionsPage() {
             </a>
           </div>
         </div>
+
+        <ParentFaq />
       </div>
     </PageShell>
   );

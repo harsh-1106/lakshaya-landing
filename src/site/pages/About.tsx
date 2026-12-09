@@ -5,9 +5,9 @@ import { PageShell } from '../components/PageShell';
 import { PhotoImg } from '../components/media';
 import { Link } from '../router';
 import { Arrow } from '../components/ui';
-import { BELIEFS, NAV, SCHOOL } from '../data/content';
+import { BELIEFS, SECTIONS, SCHOOL } from '../data/content';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Lakshaya')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Lakshaya')!.items!;
 
 function Overview() {
   return (

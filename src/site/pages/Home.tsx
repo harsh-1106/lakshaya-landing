@@ -1,376 +1,588 @@
-import { useEffect, useState } from 'react';
-import {
-  ArrowRight,
-  Baby,
-  BookOpen,
-  CalendarCheck,
-  CalendarDays,
-  Compass,
-  FlaskConical,
-  GraduationCap,
-  Medal,
-  MessageCircleHeart,
-  Music,
-  Palette,
-  Play,
-  Sprout,
-  Sun,
-  Trophy,
-} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpenCheck, CalendarCheck, ChevronDown, Compass, MapPin, Pause, PenLine, Phone, Play, Trophy } from 'lucide-react';
 import { Link } from '../router';
-import { HOUSES, NEWS, SCHOOL } from '../data/content';
-import { LiveCalendar } from './SchoolLife';
+import { FOCUS, NEWS, PROGRAMS, SCHOOL } from '../data/content';
+import { PAGE_IMAGES } from '../data/generated';
+import { full, thumb } from '../components/media';
 import { useSiteUi } from '../components/ui';
 import { usePageTitle } from '../components/PageShell';
-import { DevelopmentalPentagonSection } from '../components/DevelopmentalPentagonSection';
-import { AdmissionProcessSection } from '../components/AdmissionProcessSection';
 import { CountUp } from '../components/CountUp';
-import { Doodle, Wave } from '../components/Doodles';
-import { siteApi, type Post } from '../../services/contentApi';
+import { siteApi } from '../../services/contentApi';
+import { useHeroTint } from '../components/heroTint';
 
-const RED = '#D7271E';
-const BLUE = '#1E4FA1';
-const YELLOW = '#E3B91E';
-const GREEN = '#2E8B57';
+const v = (vars: Record<string, string | number>) => vars as CSSProperties;
+const tel = `tel:${SCHOOL.phones[0].replace(/\s/g, '')}`;
+const img = PAGE_IMAGES as Record<string, string[]>;
+const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- 1. Hero ---------- */
-
-function Hero() {
-  const { openQuickEnquiry, openVideo } = useSiteUi();
+function Head({ kicker, title, intro, center, light, action }: { kicker: string; title: ReactNode; intro?: ReactNode; center?: boolean; light?: boolean; action?: ReactNode }) {
   return (
-    <section className="pl-hero">
-      <Doodle kind="star" color={YELLOW} fill size={42} style={{ top: '14%', left: '4%' }} />
-      <Doodle kind="squiggle" color={BLUE} size={70} style={{ bottom: '18%', left: '42%' }} />
-      <Doodle kind="spark" color={RED} size={36} style={{ top: '10%', right: '44%' }} />
-      <Doodle kind="cloud" color={GREEN} size={60} style={{ top: '8%', right: '6%' }} />
-
-      <div className="wrap pl-hero-grid">
-        <div className="pl-hero-copy">
-          <span className="pl-sticker pl-in" style={{ ['--c' as string]: YELLOW, ['--i' as string]: 0 }}>
-            <Sun size={16} /> Admissions open · 2027-28
-          </span>
-          <h1 className="pl-in" style={{ ['--i' as string]: 1 }}>
-            Where curious kids grow into <span className="pl-mark">confident</span> young leaders.
-          </h1>
-          <p className="pl-in" style={{ ['--i' as string]: 2 }}>
-            A joyful, values-first CBSE school in Ahmedabad — from Pre-Nursery to Grade 11, on a green, safe 2-acre campus where every child is known by name.
-          </p>
-          <div className="pl-hero-actions pl-in" style={{ ['--i' as string]: 3 }}>
-            <Link to="/admissions/visit" className="pl-btn" style={{ ['--c' as string]: RED }}>
-              <CalendarCheck /> Book a campus visit
-            </Link>
-            <button type="button" className="pl-btn ghost" onClick={() => openQuickEnquiry?.()}>
-              <MessageCircleHeart /> Ask us anything
-            </button>
-            <button type="button" className="pl-play" onClick={openVideo} aria-label="Watch the school video">
-              <span>
-                <Play size={18} fill="currentColor" />
-              </span>
-              Watch our story
-            </button>
-          </div>
-          <div className="pl-houses-mini pl-in" style={{ ['--i' as string]: 4 }} aria-label="Our four houses">
-            {HOUSES.map((h) => (
-              <span key={h.name} style={{ ['--c' as string]: h.hex }} title={h.name}>
-                {h.name.split(' ')[0]}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="pl-hero-art">
-          <div className="pl-blob">
-            <img src="/images/school_hero_students.jpg" alt="Lakshaya students walking together on campus" width={900} height={1100} fetchPriority="high" />
-          </div>
-          <div className="pl-badge b1" style={{ ['--c' as string]: YELLOW }}>
-            <Trophy size={20} />
-            <span>
-              <strong>27th ECI Award</strong>Best Pre-School
-            </span>
-          </div>
-          <div className="pl-badge b2" style={{ ['--c' as string]: GREEN }}>
-            <Sprout size={20} />
-            <span>
-              <strong>2-acre</strong>green campus
-            </span>
-          </div>
-          <div className="pl-badge b3" style={{ ['--c' as string]: BLUE }}>
-            <BookOpen size={20} />
-            <span>
-              <strong>1 : 15</strong>teacher ratio
-            </span>
-          </div>
-          <Doodle kind="plane" color={BLUE} size={64} style={{ bottom: '-2%', left: '-6%' }} />
-        </div>
+    <div className={`hx-head${center ? ' center' : ''}${light ? ' light' : ''}`} data-reveal>
+      <div>
+        <span className="hx-kicker">{kicker}</span>
+        <h2>{title}</h2>
+        {intro && <p>{intro}</p>}
       </div>
-      <Wave color="#ffffff" />
-    </section>
-  );
-}
-
-/* ---------- 2. Houses ribbon ---------- */
-
-function HousesRibbon() {
-  const words = HOUSES.flatMap((h) => h.values.slice(0, 4).map((v) => ({ v, c: h.hex })));
-  const row = [...words, ...words];
-  return (
-    <div className="pl-ribbon" aria-hidden="true">
-      <div className="pl-ribbon-track">
-        {row.map((w, i) => (
-          <span key={i} style={{ ['--c' as string]: w.c }}>
-            {w.v} <Doodle kind="star" color={w.c} fill size={14} />
-          </span>
-        ))}
-      </div>
+      {action}
     </div>
   );
 }
 
-/* ---------- 3. Grow with us ---------- */
-
-const STAGES = [
-  { icon: Baby, title: 'Pre-Primary', ages: '2.5 – 5 years', text: 'Play, phonics and big feelings — in a warm, award-winning early-years wing.', c: YELLOW, to: '/curriculum/researched-curriculum' },
-  { icon: BookOpen, title: 'Primary', ages: 'Grades 1 – 5', text: 'Hands-on maths, stories, science corners and our Shilaj farm trips.', c: GREEN, to: '/curriculum/objectives' },
-  { icon: Compass, title: 'Middle', ages: 'Grades 6 – 8', text: 'Labs, coding, debates, houses and clubs that build real confidence.', c: BLUE, to: '/curriculum/areas-of-development' },
-  { icon: GraduationCap, title: 'Senior', ages: 'Grades 9 – 11', text: 'CBSE board focus with mentoring, Science and Commerce streams.', c: RED, to: '/curriculum/learning-beyond-lessons' },
-];
-
-function GrowWithUs() {
-  return (
-    <section className="pl-section">
-      <div className="wrap">
-        <div className="pl-head" data-reveal>
-          <span className="pl-kicker" style={{ ['--c' as string]: GREEN }}>
-            Grow with us
-          </span>
-          <h2>
-            One school, <span className="pl-mark" style={{ ['--c' as string]: YELLOW }}>every stage</span> of growing up
-          </h2>
-        </div>
-        <div className="pl-stages">
-          {STAGES.map((s, i) => (
-            <div key={s.title} className="pl-reveal-wrap" style={{ ['--d' as string]: `${i * 80}ms` }} data-reveal>
-              <Link to={s.to} className="pl-stage" style={{ ['--c' as string]: s.c }}>
-                <span className="pl-stage-icon">
-                  <s.icon />
-                </span>
-                <span className="pl-stage-ages">{s.ages}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <span className="pl-stage-go">
-                  Explore <ArrowRight size={16} />
-                </span>
-              </Link>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+/** Subtle 3D tilt that follows the pointer (desktop only; off for reduced motion). */
+function tilt(e: MouseEvent<HTMLElement>) {
+  if (reduced()) return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -6}deg`);
+  el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+  el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+  el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+}
+function untilt(e: MouseEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty('--rx', '0deg');
+  e.currentTarget.style.setProperty('--ry', '0deg');
 }
 
-/* ---------- 4. Numbers ---------- */
+/* =====================================================================
+   1. Cinematic hero — crossfading photo slideshow under a transparent header
+   ===================================================================== */
 
-function Numbers() {
-  const items = [
-    { n: 35, suffix: '+', label: 'years of Agrawal Group lineage', c: RED },
-    { n: 2, suffix: ' acres', label: 'of green, safe campus', c: GREEN },
-    { n: 15, prefix: '1:', label: 'student–teacher ratio', c: BLUE },
-    { n: 8, label: 'exploratory labs', c: YELLOW },
-  ];
+const SLIDES = [
+  { src: '/images/school_hero_students.jpg', kicker: `Admissions open · ${SCHOOL.admissionsYear}`, line1: 'Where every child', line2: 'is known by name.' },
+  { src: '/media/hero/hoops-on-the-lawn.webp', kicker: 'Sport · Play · Grit', line1: 'Room to run,', line2: 'room to grow.' },
+  { src: '/images/science_quiz.jpg', kicker: 'Learning by doing', line1: 'Curious minds,', line2: 'confident voices.' },
+  { src: '/media/hero/christmas-party.webp', kicker: 'A home away from home', line1: 'Joy is part', line2: 'of every day.' },
+];
+const SLIDE_MS = 6500;
+
+type Slide = { src: string; kicker: string; line1: string; line2: string; link?: string | null };
+type CmsBanner = { title?: string; subtitle?: string; link?: string | null; image?: { url?: string } | null };
+
+/**
+ * Homepage content managed in the admin console (Homepage slides, Site settings → numbers).
+ * Until something is published there, or when the server cannot be reached, the built-in content shows.
+ */
+function useHomeCms() {
+  const [data, setData] = useState<{ slides: Slide[]; facts: { label: string; value: string }[] } | null>(null);
+  useEffect(() => {
+    let live = true;
+    siteApi
+      .home()
+      .then((h) => {
+        if (!live) return;
+        const slides = (h.banners as CmsBanner[])
+          .filter((b) => b.image?.url)
+          .map((b) => {
+            // Split the headline so the second half gets the gold line.
+            const words = (b.title ?? '').trim().split(/\s+/).filter(Boolean);
+            const cut = Math.ceil(words.length / 2);
+            return { src: b.image!.url!, kicker: b.subtitle ?? '', line1: words.slice(0, cut).join(' '), line2: words.slice(cut).join(' '), link: b.link };
+          });
+        const facts = (h.fastFacts ?? []).filter((f): f is { label: string; value: string } => Boolean(f.label && f.value));
+        setData({ slides, facts });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  return data;
+}
+
+function Hero({ cms }: { cms: Slide[] | undefined }) {
+  const { openVideo } = useSiteUi();
+  const slides: Slide[] = cms?.length ? cms : SLIDES;
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hold, setHold] = useState(false);
+
+  useEffect(() => {
+    if (paused || hold || reduced()) return;
+    const t = window.setTimeout(() => setI((x) => (x + 1) % slides.length), SLIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [i, paused, hold, slides.length]);
+
+  const s = slides[Math.min(i, slides.length - 1)];
+  useHeroTint(s.src);
   return (
-    <section className="pl-numbers">
-      <div className="wrap pl-numbers-grid">
-        {items.map((x, i) => (
-          <div key={x.label} className="pl-reveal-wrap" style={{ ['--d' as string]: `${i * 80}ms` }} data-reveal>
-            <div className={`pl-number${x.c === YELLOW ? ' dark' : ''}`} style={{ ['--c' as string]: x.c, ['--r' as string]: `${i % 2 ? 2 : -2}deg` }}>
-              <strong>
-                {x.prefix}
-                <CountUp to={x.n} />
-                {x.suffix}
-              </strong>
-              <span className="pl-number-label">{x.label}</span>
-            </div>
-          </div>
+    <section className={`hx-hero${paused || hold ? ' is-paused' : ''}`} aria-roledescription="carousel" aria-label="Welcome to Lakshaya">
+      <div className="hx-hero-media" data-parallax="-0.25" aria-hidden="true">
+        {slides.map((x, n) => (
+          <img key={x.src} src={x.src} alt="" className={n === i ? 'on' : ''} fetchPriority={n === 0 ? 'high' : 'low'} loading={n === 0 ? 'eager' : 'lazy'} />
         ))}
       </div>
+      <div className="hx-hero-shade" aria-hidden="true" />
+      <div className="hx-hero-grain" aria-hidden="true" />
+
+      <div className="wrap hx-hero-inner" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+        <div className="hx-hero-copy" key={i} aria-live="polite">
+          {s.kicker && <span className="hx-hero-kicker">{s.kicker}</span>}
+          <h1>
+            <span className="hx-line">
+              <span>{s.line1}</span>
+            </span>
+            {s.line2 && (
+              <span className="hx-line gold">
+                <span>{s.line2}</span>
+              </span>
+            )}
+          </h1>
+        </div>
+        <p className="hx-hero-lead">A CBSE school in Ahmedabad from Nursery to Grade 11 — small classes, a green two-acre campus and teachers who know every child.</p>
+        <div className="hx-hero-actions">
+          <Link to="/admissions/inquiry" className="hx-btn gold">
+            Apply for admission <ArrowRight />
+          </Link>
+          {s.link ? (
+            /^https?:\/\//.test(s.link) ? (
+              <a href={s.link} className="hx-btn glass" target="_blank" rel="noopener noreferrer">
+                Find out more <ArrowUpRight />
+              </a>
+            ) : (
+              <Link to={s.link} className="hx-btn glass">
+                Find out more <ArrowRight />
+              </Link>
+            )
+          ) : (
+            <Link to="/admissions/visit" className="hx-btn glass">
+              <CalendarCheck /> Book a campus visit
+            </Link>
+          )}
+          <button type="button" className="hx-play" onClick={openVideo}>
+            <span>
+              <Play size={16} fill="currentColor" />
+            </span>
+            Watch our film
+          </button>
+        </div>
+      </div>
+
+      <div className="wrap hx-hero-foot">
+        <div className="hx-dots" role="group" aria-label="Choose a slide">
+          {slides.map((x, n) => (
+            <button key={x.src} type="button" className={n === i ? 'on' : ''} onClick={() => setI(n)} aria-label={`Slide ${n + 1}: ${x.line1} ${x.line2}`} aria-current={n === i}>
+              <i style={v({ '--dur': `${SLIDE_MS}ms` })} key={n === i ? `on-${i}` : 'off'} />
+              <span>0{n + 1}</span>
+            </button>
+          ))}
+          <button type="button" className="hx-pause" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}>
+            {paused ? <Play size={14} /> : <Pause size={14} />}
+          </button>
+        </div>
+      </div>
+      <a href="#explore" className="hx-scroll">
+        Scroll to explore <ChevronDown size={16} />
+      </a>
     </section>
   );
 }
 
-/* ---------- 5. A day at Lakshaya ---------- */
+/* =====================================================================
+   2. Explore Lakshaya — filterable bento grid
+   ===================================================================== */
 
-const DAY = [
-  { time: '7:45', title: 'Morning assembly', text: 'Prayer, news and a thought for the day.', img: '/images/school_hero_students.jpg', icon: Sun, c: YELLOW },
-  { time: '9:00', title: 'Learning by doing', text: 'Labs, quizzes and smart classrooms.', img: '/images/science_quiz.jpg', icon: FlaskConical, c: BLUE },
-  { time: '11:00', title: 'Sports & karate', text: 'Skating, karate and lawn games.', img: '/images/karate_championship.jpg', icon: Medal, c: RED },
-  { time: '12:00', title: 'Art & music', text: 'Painting, pottery and the stage.', img: '/images/art_exhibition.jpg', icon: Palette, c: GREEN },
-  { time: 'Trips', title: 'Out in nature', text: 'Seed-to-harvest at Shilaj farm.', img: '/images/shilaj_farm.jpg', icon: Sprout, c: GREEN },
-  { time: 'Fests', title: 'Celebrations', text: 'Festivals, pajama parties and more.', img: '/images/pajama_celebration.jpg', icon: Music, c: YELLOW },
+type Cat = 'Story' | 'Learning' | 'Spaces' | 'Life' | 'Care' | 'Admissions';
+const CATS: ('All' | Cat)[] = ['All', 'Story', 'Learning', 'Spaces', 'Life', 'Care', 'Admissions'];
+
+type Tile =
+  | { kind: 'photo'; cat: Cat; title: string; text: string; to: string; src: string; size?: 'wide' | 'tall' | 'big' }
+  | { kind: 'stat'; cat: Cat; big: string; title: string; to: string; tone: 'gold' | 'navy' }
+  | { kind: 'quote'; cat: Cat; to: string }
+  | { kind: 'admissions'; cat: Cat };
+
+const TILES: Tile[] = [
+  { kind: 'photo', cat: 'Story', size: 'big', title: 'Our story', text: 'An initiative of the Agrawal Group — a school built around children.', to: '/about', src: '/images/school_hero_students.jpg' },
+  { kind: 'admissions', cat: 'Admissions' },
+  { kind: 'stat', cat: 'Care', big: '1:15', title: 'One teacher for every fifteen children', to: '/about', tone: 'gold' },
+  { kind: 'quote', cat: 'Story', to: '/about/motto' },
+  { kind: 'photo', cat: 'Learning', title: 'How we teach', text: 'A well formed mind over a well filled one.', to: '/curriculum/objectives', src: full(img.beyondLessons[7]) },
+  { kind: 'photo', cat: 'Spaces', size: 'wide', title: 'Earthquake-resistant campus', text: 'Sunlit, cross-ventilated smart classrooms.', to: '/focus/earthquake-resistant-campus', src: full(img.amenities[0]) },
+  { kind: 'stat', cat: 'Spaces', big: '2 acres', title: 'Of green, safe campus', to: '/facility/environment', tone: 'navy' },
+  { kind: 'photo', cat: 'Life', title: 'Sport every day', text: 'Skating, karate, cricket, chess and more.', to: '/focus/sports-activities', src: '/images/karate_championship.jpg' },
+  { kind: 'photo', cat: 'Learning', size: 'tall', title: 'Five ways to grow', text: 'Mind, body, heart, creativity and values.', to: '/curriculum/areas-of-development', src: '/images/art_exhibition.jpg' },
+  { kind: 'photo', cat: 'Life', title: 'Field trips', text: 'Seed to harvest at the Shilaj farm.', to: '/focus/field-trips', src: '/images/shilaj_farm.jpg' },
+  { kind: 'photo', cat: 'Care', title: 'Counselling & care', text: 'Support for students and parents.', to: '/facility/counselling', src: full(img.environment[1]) },
+  { kind: 'stat', cat: 'Learning', big: '8 labs', title: 'Exploratory labs for science and discovery', to: '/curriculum/objectives', tone: 'navy' },
+  { kind: 'photo', cat: 'Life', size: 'wide', title: 'Festivals & celebrations', text: 'Christmas, pajama parties and more.', to: '/focus/festivals', src: '/images/pajama_celebration.jpg' },
 ];
 
-function DayAtLakshaya() {
-  return (
-    <section className="pl-section pl-day">
-      <Wave color="#fff3d6" flip />
-      <div className="pl-day-inner">
-        <div className="wrap">
-          <div className="pl-head" data-reveal>
-            <span className="pl-kicker" style={{ ['--c' as string]: RED }}>
-              A day at Lakshaya
-            </span>
-            <h2>
-              Busy, curious and <span className="pl-mark" style={{ ['--c' as string]: GREEN }}>full of fun</span>
-            </h2>
-          </div>
+function TileCard({ t }: { t: Tile }) {
+  if (t.kind === 'admissions')
+    return (
+      <div className="hx-tile hx-tile-adm">
+        <span className="hx-tile-tag">Admissions {SCHOOL.admissionsYear}</span>
+        <h3>Join the Lakshaya family</h3>
+        <p>Nursery to Grade 11 · CBSE</p>
+        <div className="hx-adm-links">
+          <Link to="/admissions/inquiry">
+            <PenLine size={16} /> Apply online
+          </Link>
+          <Link to="/admissions/visit">
+            <CalendarCheck size={16} /> Book a visit
+          </Link>
+          <Link to="/admissions">
+            <BookOpenCheck size={16} /> Admission process
+          </Link>
+          <Link to="/policies/transport">
+            <Compass size={16} /> Transport
+          </Link>
         </div>
-        <div className="pl-day-track" tabIndex={0} aria-label="A day at Lakshaya, scroll sideways">
-          {DAY.map((d, i) => (
-            <article key={d.title} className="pl-day-card" style={{ ['--c' as string]: d.c, ['--r' as string]: `${i % 2 ? 1.5 : -1.5}deg` }}>
-              <div className="pl-day-photo">
-                <img src={d.img} alt="" loading="lazy" />
-                <span className="pl-day-time">{d.time}</span>
+      </div>
+    );
+  if (t.kind === 'stat')
+    return (
+      <Link to={t.to} className={`hx-tile hx-tile-stat ${t.tone}`} onMouseMove={tilt} onMouseLeave={untilt}>
+        <span className="hx-tile-tag">{t.cat}</span>
+        <strong>{t.big}</strong>
+        <span>{t.title}</span>
+        <ArrowUpRight className="hx-tile-go" />
+      </Link>
+    );
+  if (t.kind === 'quote')
+    return (
+      <Link to={t.to} className="hx-tile hx-tile-quote" onMouseMove={tilt} onMouseLeave={untilt}>
+        <span className="hx-tile-tag">Our motto</span>
+        <span className="hx-deva" lang="sa">
+          {SCHOOL.mottoSanskrit}
+        </span>
+        <em>“{SCHOOL.mottoEnglish}.”</em>
+        <ArrowUpRight className="hx-tile-go" />
+      </Link>
+    );
+  return (
+    <Link to={t.to} className={`hx-tile hx-tile-photo${t.size ? ` ${t.size}` : ''}`} onMouseMove={tilt} onMouseLeave={untilt}>
+      <img src={t.src} alt="" loading="lazy" />
+      <span className="hx-tile-shine" aria-hidden="true" />
+      <span className="hx-tile-tag">{t.cat}</span>
+      <span className="hx-tile-body">
+        <h3>{t.title}</h3>
+        <span>{t.text}</span>
+      </span>
+      <ArrowUpRight className="hx-tile-go" />
+    </Link>
+  );
+}
+
+function Explore() {
+  const [cat, setCat] = useState<'All' | Cat>('All');
+  return (
+    <section className="hx-section hx-explore" id="explore">
+      <div className="wrap">
+        <Head kicker="Explore Lakshaya" title={<>Everything a parent <em>wants to know</em></>} />
+        <div className="hx-pills" role="tablist" aria-label="Filter topics" data-reveal>
+          {CATS.map((c) => (
+            <button key={c} type="button" role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+        <div className="hx-bento" key={cat}>
+          {TILES.map((t, n) => {
+            const show = cat === 'All' || t.cat === cat;
+            const size = t.kind === 'photo' ? t.size ?? '' : t.kind === 'admissions' ? 'tall' : '';
+            return (
+              <div key={n} className={`hx-cell ${size}${show ? '' : ' out'}`} aria-hidden={!show} style={v({ '--d': `${(n % 6) * 60}ms` })}>
+                <TileCard t={t} />
               </div>
-              <div className="pl-day-body">
-                <span className="pl-day-icon">
-                  <d.icon size={18} />
-                </span>
-                <h3>{d.title}</h3>
-                <p>{d.text}</p>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =====================================================================
+   3. How children learn — sticky stacking cards (the school's own programme)
+   ===================================================================== */
+
+const WAYS = [
+  { title: 'Multi-sensorial learning', text: 'Children make sense of the world through sight, touch, sound, taste and smell — so our programme uses all five senses.', src: '/images/art_exhibition.jpg', to: '/curriculum/researched-curriculum' },
+  { title: 'Multiple intelligences', text: 'Built on Dr. Howard Gardner’s theory: every child learns in different ways and at a different pace, so we teach in many ways.', src: full(img.beyondLessons[7]), to: '/curriculum/researched-curriculum' },
+  { title: 'Theme-based learning', text: 'Each year is organised into themes that connect subjects through activities, songs, stories, games and field trips.', src: '/images/shilaj_farm.jpg', to: '/curriculum/researched-curriculum' },
+  { title: 'Learning by doing', text: 'Hands-on, minds-on activities. Children are active problem-solvers; teachers are facilitators who guide them.', src: '/images/science_quiz.jpg', to: '/curriculum/learning-beyond-lessons' },
+];
+
+function Learning() {
+  return (
+    <section className="hx-section hx-learn">
+      <div className="wrap">
+        <Head
+          kicker="How children learn here"
+          title={<>The Lakshaya <em>programme</em></>}
+          action={
+            <Link to="/curriculum/objectives" className="hx-link" data-reveal>
+              Our curriculum <ArrowRight size={16} />
+            </Link>
+          }
+        />
+        <div className="hx-classes" data-reveal>
+          {PROGRAMS.map((p) => {
+            const senior = p.name.startsWith('Grades');
+            return (
+              <Link key={p.name} to="/admissions" className="hx-class">
+                <strong>{senior ? 'Grades 1 – 11' : p.grade}</strong>
+                <span>Age {senior ? '6+' : p.age}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="hx-stack">
+          {WAYS.map((w, n) => (
+            <article key={w.title} className="hx-stack-card" style={v({ '--n': n })}>
+              <div className="hx-stack-img">
+                <img src={w.src} alt="" loading="lazy" />
+              </div>
+              <div className="hx-stack-body">
+                <span className="hx-stack-no">0{n + 1}</span>
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+                <Link to={w.to} className="hx-link">
+                  Read more <ArrowRight size={16} />
+                </Link>
               </div>
             </article>
           ))}
         </div>
       </div>
-      <Wave color="#fff3d6" />
     </section>
   );
 }
 
-/* ---------- 6. What's happening ---------- */
+/* =====================================================================
+   4. Proudly awarded — achievements marquee
+   ===================================================================== */
 
-function Happening() {
-  const [posts, setPosts] = useState<Pick<Post, 'id' | 'title' | 'excerpt' | 'publishedAt' | 'category'>[] | null>(null);
-  useEffect(() => {
-    siteApi
-      .posts({ type: 'achievement', limit: 4 })
-      .then((r) => setPosts(r.items))
-      .catch(() => setPosts([]));
-  }, []);
-  const list = posts && posts.length ? posts : NEWS.slice(0, 4).map((n, i) => ({ id: String(i), title: n.title, excerpt: n.detail, publishedAt: n.date, category: n.tag }));
-  const colors = [RED, BLUE, YELLOW, GREEN];
+function Awards() {
+  const items = NEWS.map((n) => ({ title: n.title, detail: n.detail }));
+  const row = [...items, ...items];
   return (
-    <section className="pl-section">
-      <div className="wrap">
-        <div className="pl-head" data-reveal>
-          <span className="pl-kicker" style={{ ['--c' as string]: BLUE }}>
-            What&apos;s happening
-          </span>
-          <h2>
-            Proud moments & <span className="pl-mark" style={{ ['--c' as string]: RED }}>what&apos;s next</span>
-          </h2>
-        </div>
-        <div className="pl-happening">
-          <div className="pl-wins">
-            {list.map((p, i) => (
-              <div key={p.id} className="pl-reveal-wrap" style={{ ['--d' as string]: `${i * 70}ms` }} data-reveal>
-                <article className="pl-win" style={{ ['--c' as string]: colors[i % 4] }}>
-                  <span className="pl-win-icon">
-                    <Trophy size={18} />
-                  </span>
-                  <div>
-                    <span className="pl-win-meta">
-                      {p.publishedAt ? new Date(p.publishedAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : ''}
-                      {p.category ? ` · ${p.category}` : ''}
-                    </span>
-                    <h3>{p.title}</h3>
-                    {p.excerpt && <p>{p.excerpt}</p>}
-                  </div>
-                </article>
-              </div>
-            ))}
-            <Link to="/school-life" className="pl-btn ghost" style={{ alignSelf: 'flex-start' }}>
-              All news & achievements <ArrowRight />
-            </Link>
-          </div>
-          <div className="pl-cal-card" data-reveal>
-            <span className="pl-tape" aria-hidden="true" />
-            <LiveCalendar compact />
-            <Link to="/school-life" className="pl-btn small" style={{ ['--c' as string]: BLUE, marginTop: 14, width: '100%' }}>
-              <CalendarDays /> Full calendar
-            </Link>
-          </div>
-        </div>
+    <section className="hx-awards" aria-label="Awards and achievements">
+      <div className="wrap hx-awards-head">
+        <span className="hx-kicker light">Proudly awarded</span>
+        <Link to="/achievements" className="hx-link light">
+          All achievements <ArrowRight size={16} />
+        </Link>
       </div>
-    </section>
-  );
-}
-
-/* ---------- 7. Polaroid wall ---------- */
-
-const POLAROIDS = [
-  { src: '/media/hero/hoops-on-the-lawn.webp', cap: 'Hoops on the lawn' },
-  { src: '/images/skating_championship.jpg', cap: 'Skating champions' },
-  { src: '/media/hero/christmas-party.webp', cap: 'Christmas party' },
-  { src: '/images/art_exhibition.jpg', cap: 'Art exhibition' },
-  { src: '/media/hero/hurdle-race.webp', cap: 'Sports day' },
-];
-
-function PolaroidWall() {
-  return (
-    <section className="pl-section pl-polaroids-sec">
-      <div className="wrap">
-        <div className="pl-head center" data-reveal>
-          <span className="pl-kicker" style={{ ['--c' as string]: YELLOW }}>
-            Snapshots
-          </span>
-          <h2>
-            Little moments, <span className="pl-mark" style={{ ['--c' as string]: BLUE }}>big smiles</span>
-          </h2>
-        </div>
-        <div className="pl-polaroids">
-          {POLAROIDS.map((p, i) => (
-            <div key={p.src} className="pl-reveal-wrap pl-polaroid-wrap" style={{ ['--d' as string]: `${i * 80}ms` }} data-reveal>
-              <figure className="pl-polaroid" style={{ ['--r' as string]: `${[-6, 4, -2, 5, -4][i]}deg` }}>
-                <img src={p.src} alt={p.cap} loading="lazy" />
-                <figcaption>{p.cap}</figcaption>
-              </figure>
+      <div className="hx-marquee">
+        <div className="hx-marquee-track">
+          {row.map((x, n) => (
+            <div key={n} className="hx-award" aria-hidden={n >= items.length}>
+              <Trophy size={18} />
+              <span>
+                <strong>{x.title}</strong>
+                <small>{x.detail}</small>
+              </span>
             </div>
           ))}
         </div>
-        <div style={{ textAlign: 'center', marginTop: 36 }}>
-          <Link to="/gallery" className="pl-btn" style={{ ['--c' as string]: GREEN }}>
-            Open the gallery <ArrowRight />
-          </Link>
+      </div>
+    </section>
+  );
+}
+
+/* =====================================================================
+   5. Spaces — expanding photo panels
+   ===================================================================== */
+
+const SPACES = [
+  { title: 'Our campus', text: 'An earthquake-resistant building full of light.', src: full(img.amenities[1]) },
+  { title: 'Classrooms', text: 'Bright, smart and cross-ventilated.', src: full(img.campus[1]) },
+  { title: 'Amphitheatre', text: 'Assemblies, shows and celebrations.', src: full(img.amenities[6]) },
+  { title: 'Reading corner', text: 'Cosy, colourful places to read.', src: full(img.amenities[5]) },
+  { title: 'Play area', text: 'Safe spaces to climb, run and play.', src: full(img.amenities[2]) },
+  { title: 'Activity hall', text: 'Dance, karate and more.', src: full(img.amenities[7]) },
+];
+
+function Spaces() {
+  const [open, setOpen] = useState(3);
+  return (
+    <section className="hx-section hx-spaces">
+      <div className="wrap">
+        <Head
+          kicker="World of spaces"
+          title={<>Places made for <em>learning &amp; play</em></>}
+          action={
+            <Link to="/facility/environment" className="hx-link" data-reveal>
+              Campus & facilities <ArrowRight size={16} />
+            </Link>
+          }
+        />
+        <div className="hx-panels" data-reveal>
+          {SPACES.map((s, n) => (
+            <button
+              key={s.title}
+              type="button"
+              className={`hx-panel${open === n ? ' open' : ''}`}
+              onMouseEnter={() => setOpen(n)}
+              onFocus={() => setOpen(n)}
+              onClick={() => setOpen(n)}
+              aria-expanded={open === n}
+            >
+              <img src={s.src} alt="" loading="lazy" />
+              <span className="hx-panel-shade" aria-hidden="true" />
+              <span className="hx-panel-no">0{n + 1}</span>
+              <span className="hx-panel-body">
+                <strong>{s.title}</strong>
+                <small>{s.text}</small>
+              </span>
+            </button>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------- 8. Come say hi ---------- */
+/* =====================================================================
+   6. Numbers band
+   ===================================================================== */
 
-function SayHi() {
-  const { openQuickEnquiry } = useSiteUi();
+type NumberItem = { n?: number; raw?: string; prefix?: string; suffix?: string; label: string };
+const BUILT_IN_NUMBERS: NumberItem[] = [
+  { n: 35, suffix: '+', label: 'Years of Agrawal Group heritage' },
+  { n: 2, suffix: ' acres', label: 'Green, safe campus' },
+  { n: 15, prefix: '1:', label: 'Teacher to students' },
+  { n: 8, label: 'Exploratory laboratories' },
+  { n: 8, label: 'Clubs across four houses' },
+];
+
+/** "25+" → 25 with suffix "+", "1:15" → prefix "1:" and 15; anything else is shown as written. */
+function toNumberItem({ label, value }: { label: string; value: string }): NumberItem {
+  const m = value.trim().match(/^(\D*?|\d+:)(\d{1,6})(\D*)$/);
+  return m ? { prefix: m[1] || undefined, n: Number(m[2]), suffix: m[3] || undefined, label } : { raw: value, label };
+}
+
+function Numbers({ facts }: { facts?: { label: string; value: string }[] }) {
+  const items = facts?.length ? facts.map(toNumberItem) : BUILT_IN_NUMBERS;
   return (
-    <section className="pl-sayhi">
-      <Doodle kind="heart" color="#ffffff" size={46} style={{ top: '18%', left: '8%' }} />
-      <Doodle kind="star" color={YELLOW} fill size={40} style={{ bottom: '18%', right: '10%' }} />
-      <Doodle kind="loop" color="#ffffff" size={80} style={{ top: '12%', right: '22%', opacity: 0.6 }} />
-      <div className="wrap pl-sayhi-inner" data-reveal>
-        <h2>Come say hi! 👋</h2>
-        <p>Walk our campus, meet our teachers and see where your child will learn and play. It only takes 30 minutes.</p>
-        <div className="pl-hero-actions" style={{ justifyContent: 'center' }}>
-          <Link to="/admissions/visit" className="pl-btn" style={{ ['--c' as string]: YELLOW, ['--ink' as string]: '#1f1300' }}>
-            <CalendarCheck /> Pick a visit time
-          </Link>
-          <button type="button" className="pl-btn ghost light" onClick={() => openQuickEnquiry?.()}>
-            Send an enquiry
-          </button>
-          <a className="pl-btn ghost light" href={`tel:${SCHOOL.phones[0].replace(/\s/g, '')}`}>
-            Call {SCHOOL.phones[0]}
-          </a>
+    <section className="hx-numbers">
+      <div className="hx-numbers-bg" data-parallax="0.12" aria-hidden="true" />
+      <div className="wrap">
+        <Head kicker="Lakshaya in numbers" title={<>Small enough to care, <em>big enough to inspire</em></>} light center />
+        <div className="hx-numbers-row">
+          {items.map((x, n) => (
+            <div key={x.label} className="hx-number" data-reveal style={v({ '--d': `${n * 90}ms` })}>
+              <strong>
+                {x.n === undefined ? (
+                  x.raw
+                ) : (
+                  <>
+                    {x.prefix}
+                    <CountUp to={x.n} />
+                    {x.suffix && <small>{x.suffix}</small>}
+                  </>
+                )}
+              </strong>
+              <span>{x.label}</span>
+            </div>
+          ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* =====================================================================
+   7. Events that inspire — photo rail
+   ===================================================================== */
+
+function Events() {
+  const rail = useRef<HTMLDivElement | null>(null);
+  const move = useCallback((dir: number) => {
+    const el = rail.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.min(el.clientWidth * 0.8, 720), behavior: reduced() ? 'auto' : 'smooth' });
+  }, []);
+  return (
+    <section className="hx-section hx-events">
+      <div className="wrap">
+        <Head
+          kicker="Events that inspire"
+          title={<>Life beyond the <em>classroom</em></>}
+          action={
+            <div className="hx-rail-nav" data-reveal>
+              <button type="button" onClick={() => move(-1)} aria-label="Previous events">
+                <ArrowLeft size={18} />
+              </button>
+              <button type="button" onClick={() => move(1)} aria-label="More events">
+                <ArrowRight size={18} />
+              </button>
+              <Link to="/gallery" className="hx-link">
+                View all <ArrowRight size={16} />
+              </Link>
+            </div>
+          }
+        />
+      </div>
+      <div className="hx-rail" ref={rail} tabIndex={0} aria-label="Events, scroll sideways">
+        {FOCUS.map((f) => {
+          const id = img[f.imageKey]?.[0];
+          return (
+            <Link key={f.slug} to={`/focus/${f.slug}`} className="hx-event" onMouseMove={tilt} onMouseLeave={untilt}>
+              <span className="hx-event-img">{id && <img src={thumb(id)} alt="" loading="lazy" />}</span>
+              <span className="hx-event-body">
+                <h3>{f.title}</h3>
+                <span>{f.excerpt}</span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/* =====================================================================
+   8. Visit invitation — photo band with the real admission steps
+   ===================================================================== */
+
+const STEPS = ['Fill the application form', 'Submit it at the school office', 'No test, no interview', 'Confirm & submit documents'];
+
+function Visit() {
+  return (
+    <section className="hx-visit">
+      <div className="hx-visit-media" data-parallax="-0.18" aria-hidden="true">
+        <img src="/media/hero/hurdle-race.webp" alt="" loading="lazy" />
+      </div>
+      <div className="hx-visit-shade" aria-hidden="true" />
+      <div className="wrap hx-visit-grid">
+        <div data-reveal>
+          <span className="hx-kicker light">Admissions {SCHOOL.admissionsYear}</span>
+          <h2>
+            The best way to choose a school is to <em>walk through it.</em>
+          </h2>
+          <div className="hx-hero-actions">
+            <Link to="/admissions/visit" className="hx-btn gold">
+              <CalendarCheck /> Book a campus visit
+            </Link>
+            <Link to="/admissions/inquiry" className="hx-btn glass">
+              Apply online <ArrowRight />
+            </Link>
+          </div>
+          <div className="hx-visit-contact">
+            <a href={tel}>
+              <Phone size={16} /> {SCHOOL.phones.join('  ·  ')}
+            </a>
+            <a href={SCHOOL.mapLink} target="_blank" rel="noopener noreferrer">
+              <MapPin size={16} /> Get directions
+            </a>
+          </div>
+        </div>
+        <ol className="hx-steps" data-reveal style={v({ '--d': '150ms' })}>
+          <li className="hx-steps-title">How admission works</li>
+          {STEPS.map((s, n) => (
+            <li key={s}>
+              <span>0{n + 1}</span>
+              {s}
+            </li>
+          ))}
+          <li className="hx-steps-more">
+            <Link to="/admissions" className="hx-link light">
+              Admission details & FAQs <ArrowRight size={16} />
+            </Link>
+          </li>
+        </ol>
       </div>
     </section>
   );
@@ -378,18 +590,17 @@ function SayHi() {
 
 export function HomePage() {
   usePageTitle('Home');
+  const cms = useHomeCms();
   return (
-    <div className="pl-home">
-      <Hero />
-      <HousesRibbon />
-      <GrowWithUs />
-      <Numbers />
-      <DayAtLakshaya />
-      <DevelopmentalPentagonSection />
-      <Happening />
-      <PolaroidWall />
-      <AdmissionProcessSection />
-      <SayHi />
+    <div className="hx-home">
+      <Hero cms={cms?.slides} />
+      <Explore />
+      <Learning />
+      <Awards />
+      <Spaces />
+      <Numbers facts={cms?.facts} />
+      <Events />
+      <Visit />
     </div>
   );
 }

@@ -4,12 +4,12 @@ import { PageShell } from '../components/PageShell';
 import { PhotoImg } from '../components/media';
 import { EmptyState, PhotoMasonry } from '../components/ui';
 import { Link } from '../router';
-import { NAV, SCHOOL } from '../data/content';
+import { SECTIONS, SCHOOL } from '../data/content';
 import { ALBUMS } from '../data/generated';
 import { YoutubeIcon } from '../components/SocialIcons';
 import { LiveAlbums } from '../components/AlbumViewer';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Gallery')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Gallery')!.items!;
 // Newest albums first (album ids increase over time on the original site).
 const SORTED = [...ALBUMS].sort((a, b) => b.id - a.id);
 

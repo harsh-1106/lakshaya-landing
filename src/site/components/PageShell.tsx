@@ -2,8 +2,9 @@ import { useEffect, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import { Link } from '../router';
 import type { NavItem } from '../data/content';
-import { PhotoImg } from './media';
+import { full } from './media';
 import { CtaBand } from './ui';
+import { useHeroTint } from './heroTint';
 
 export interface PageMeta {
   group: string;
@@ -17,8 +18,26 @@ export interface PageMeta {
   heroImage?: string;
   /** Hide the admissions call-to-action band (e.g. on the admissions pages themselves). */
   noCta?: boolean;
+  /** Full-width content placed after the main section (e.g. a showcase slider). */
+  after?: ReactNode;
   children: ReactNode;
 }
+
+/** Banner photo per section, used when a page does not set its own. */
+const GROUP_PHOTOS: Record<string, string> = {
+  Lakshaya: '/images/school_hero_students.jpg',
+  Curriculum: '/images/science_quiz.jpg',
+  'Our People': '/images/art_exhibition.jpg',
+  Facility: '/images/shilaj_farm.jpg',
+  Policies: '/images/school_hero_students.jpg',
+  Admissions: '/images/school_hero_students.jpg',
+  'School Life': '/images/pajama_celebration.jpg',
+  Gallery: '/images/pajama_celebration.jpg',
+  'Quick Links': '/images/skating_championship.jpg',
+  'Focus On': '/images/karate_championship.jpg',
+  Alumni: '/images/school_hero_students.jpg',
+  Contact: '/images/school_hero_students.jpg',
+};
 
 export function usePageTitle(title: string) {
   useEffect(() => {
@@ -26,46 +45,47 @@ export function usePageTitle(title: string) {
   }, [title]);
 }
 
-export function PageShell({ group, title, heading, lead, siblings, path, heroImage, noCta, children }: PageMeta) {
+export function PageShell({ group, title, heading, lead, siblings, path, heroImage, noCta, after, children }: PageMeta) {
   usePageTitle(title);
   const internal = siblings?.filter((s) => s.to.startsWith('/')) ?? [];
   const at = internal.findIndex((s) => s.to === path);
   const prev = at > 0 ? internal[at - 1] : null;
   const next = at >= 0 && at < internal.length - 1 ? internal[at + 1] : null;
+  const photo = heroImage ? full(heroImage) : GROUP_PHOTOS[group] ?? '/images/school_hero_students.jpg';
+  useHeroTint(photo);
 
   return (
     <>
-      <header className="page-hero">
-        <img className="crest-watermark" src="/brand/crest-reversed.png" alt="" aria-hidden="true" />
-        <div className="wrap">
-          <div className={heroImage ? 'page-hero-split' : undefined}>
-            <div>
-              <nav className="crumbs" aria-label="Breadcrumb">
-                <Link to="/">Home</Link>
+      <header className="page-hero px-hero">
+        <div className="px-hero-media" data-parallax="-0.2" aria-hidden="true">
+          <img src={photo} alt="" loading="eager" fetchPriority="high" />
+        </div>
+        <div className="px-hero-shade" aria-hidden="true" />
+        <span className="px-hero-word" aria-hidden="true">
+          {group}
+        </span>
+        <div className="wrap px-hero-inner">
+          <nav className="crumbs px-crumbs" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <ChevronRight aria-hidden="true" />
+            <span>{group}</span>
+            {group !== title && (
+              <>
                 <ChevronRight aria-hidden="true" />
-                <span>{group}</span>
-                {group !== title && (
-                  <>
-                    <ChevronRight aria-hidden="true" />
-                    <span aria-current="page">{title}</span>
-                  </>
-                )}
-              </nav>
-              <span className="eyebrow light">{group}</span>
-              <h1>{heading ?? title}</h1>
-              {lead && <p className="lead">{lead}</p>}
-            </div>
-            {heroImage && (
-              <div className="frame">
-                <PhotoImg id={heroImage} size="full" alt="" loading="eager" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              </div>
+                <span aria-current="page">{title}</span>
+              </>
             )}
-          </div>
+          </nav>
+          <span className="px-eyebrow">{group}</span>
+          <h1 className="px-title">
+            <span>{heading ?? title}</span>
+          </h1>
+          {lead && <p className="lead px-lead">{lead}</p>}
         </div>
       </header>
 
       {internal.length > 1 && (
-        <nav className="subnav" aria-label={`${group} pages`}>
+        <nav className="subnav px-subnav" aria-label={`${group} pages`}>
           <div className="wrap">
             {internal.map((s) => (
               <Link key={s.to} to={s.to} className={s.to === path ? 'active' : undefined} aria-current={s.to === path ? 'page' : undefined}>
@@ -76,20 +96,24 @@ export function PageShell({ group, title, heading, lead, siblings, path, heroIma
         </nav>
       )}
 
-      <div className="section">
+      <div className="section px-body">
         <div className="wrap">{children}</div>
       </div>
 
+      {after}
+
       {(prev || next) && (
-        <div className="wrap" style={{ paddingBottom: 24 }}>
-          <nav className="pager" aria-label="Previous and next page">
-            {prev && (
+        <div className="wrap px-pager-wrap">
+          <nav className="pager px-pager" aria-label="Previous and next page">
+            {prev ? (
               <Link to={prev.to}>
                 <small>
                   <ArrowLeft /> Previous
                 </small>
                 <strong>{prev.label}</strong>
               </Link>
+            ) : (
+              <span />
             )}
             {next && (
               <Link to={next.to} className="next">

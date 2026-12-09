@@ -3,10 +3,10 @@ import { ArrowLeft, CircleAlert, CircleCheck, Info } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Link } from '../router';
 import { Arrow } from '../components/ui';
-import { NAV, SCHOOL } from '../data/content';
+import { SECTIONS, SCHOOL } from '../data/content';
 import { submitAdmissionInquiry, type AdmissionInquiry, type ParentDetails } from '../api';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Admissions')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Admissions')!.items!;
 
 const STANDARDS = ['Nursery', 'Junior KG', 'Senior KG', '1', '2', '3', '4', '5', '6'];
 const STATES = [

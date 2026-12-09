@@ -33,9 +33,13 @@ export interface NavGroup {
   label: string;
   to: string;
   items?: NavItem[];
+  /** Feature photo and one-line intro shown in the mega-menu. */
+  image?: string;
+  intro?: string;
 }
 
-export const NAV: NavGroup[] = [
+/** Detailed sections — used for the sub-menu inside each section's pages. */
+export const SECTIONS: NavGroup[] = [
   {
     label: 'Lakshaya',
     to: '/about',
@@ -129,6 +133,88 @@ export const NAV: NavGroup[] = [
     ],
   },
   { label: 'Contact', to: '/contact' },
+];
+
+/**
+ * The main menu: five plain-language groups a parent can scan in a few seconds.
+ * Every page is still reachable — less-used pages sit in each section's sub-menu and the footer.
+ */
+export const NAV: NavGroup[] = [
+  {
+    label: 'About us',
+    to: '/about',
+    image: '/images/school_hero_students.jpg',
+    intro: 'A new-age CBSE school in Ahmedabad, built around children.',
+    items: [
+      { label: 'About Lakshaya', to: '/about', blurb: 'Who we are, in a minute' },
+      { label: 'A welcome to parents', to: '/about/welcome', blurb: 'A note from the school team' },
+      { label: 'Our values', to: '/about/motto', blurb: 'Knowledge is the supreme goal' },
+      { label: 'Our teachers', to: '/people/faculty', blurb: 'Meet the people who teach your child' },
+      { label: 'Campus & facilities', to: '/facility/environment', blurb: 'Bright, safe, child-friendly spaces' },
+      { label: 'Care & counselling', to: '/facility/counselling', blurb: 'Support for students and parents' },
+    ],
+  },
+  {
+    label: 'Learning',
+    to: '/curriculum/objectives',
+    image: '/images/science_quiz.jpg',
+    intro: 'A well formed mind matters more than a well filled one.',
+    items: [
+      { label: 'How we teach', to: '/curriculum/objectives', blurb: 'A well formed mind over a well filled one' },
+      { label: 'Our curriculum', to: '/curriculum/researched-curriculum', blurb: 'CBSE, Nursery to Grade 11' },
+      { label: 'Growing in 5 ways', to: '/curriculum/areas-of-development', blurb: 'Mind, body, heart, creativity and values' },
+      { label: 'Beyond the classroom', to: '/curriculum/learning-beyond-lessons', blurb: 'Trips, sports, arts and clubs' },
+      { label: 'Houses & clubs', to: '/policies/houses-and-clubs', blurb: 'Four houses, eight clubs' },
+    ],
+  },
+  {
+    label: 'Admissions',
+    to: '/admissions',
+    image: '/images/school_hero_students.jpg',
+    intro: 'Admissions are open for 2027-28 — Nursery to Grade 11.',
+    items: [
+      { label: 'How admission works', to: '/admissions', blurb: 'Four simple steps for 2027-28' },
+      { label: 'Apply online', to: '/admissions/inquiry', blurb: 'Takes about five minutes' },
+      { label: 'Book a campus visit', to: '/admissions/visit', blurb: 'Pick a time — confirmed by email' },
+      { label: 'Uniform', to: '/policies/uniform', blurb: 'What your child will wear' },
+      { label: 'School transport', to: '/policies/transport', blurb: 'Bus and van rules' },
+    ],
+  },
+  {
+    label: 'School life',
+    to: '/school-life',
+    image: '/images/pajama_celebration.jpg',
+    intro: 'Calendar, news, achievements and photos from campus.',
+    items: [
+      { label: 'Calendar & news', to: '/school-life', blurb: 'Holidays, exams and events' },
+      { label: 'Achievements', to: '/achievements', blurb: 'Medals, awards and proud moments' },
+      { label: 'Photo gallery', to: '/gallery', blurb: 'Albums from campus life' },
+      { label: 'Food menu', to: '/updates/food-menu', blurb: 'What is served this month' },
+      { label: 'Activity schedule', to: '/updates/activity-schedule', blurb: 'Clubs and activities by day' },
+    ],
+  },
+  {
+    label: 'Parents',
+    to: '/people/parent-portal',
+    image: '/images/art_exhibition.jpg',
+    intro: 'Results, circulars, meetings and everything for families.',
+    items: [
+      { label: 'Results & report cards', to: RESULTS_URL, blurb: 'Log in with the admission number' },
+      { label: 'Circulars & notices', to: '/updates/circulars', blurb: 'Letters from the school' },
+      { label: 'Parent-teacher meetings', to: '/people/parent-teacher-interactions', blurb: 'Feedback and the Learning Journal' },
+      { label: 'Events & workshops', to: '/people/parent-events', blurb: 'Join in with your child' },
+      { label: 'Rules & code of conduct', to: '/policies/code-of-conduct', blurb: 'What we expect, and why' },
+      { label: 'Leaving certificate', to: '/updates/leaving-certificate', blurb: 'How to request one' },
+    ],
+  },
+  { label: 'Contact', to: '/contact' },
+];
+
+/** The "Log in" menu in the header. */
+export const LOGINS: NavItem[] = [
+  { label: 'Parents & students', to: RESULTS_URL, blurb: 'Results and report cards' },
+  { label: 'Alumni', to: '/alumni', blurb: 'Former students' },
+  { label: 'School staff', to: ADMIN_URL, blurb: 'Admin console' },
 ];
 
 export const QUICK_LINKS: NavItem[] = [

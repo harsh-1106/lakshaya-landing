@@ -2,9 +2,9 @@ import { useState, type ReactElement } from 'react';
 import { PAGE_META } from '../data/pageMeta';
 import { Bus, Clock, Library, Phone, Search, UserRound, Users } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
-import { CLUBS, CODE_OF_CONDUCT, DISCIPLINE, GENERAL_POLICY, HOUSES, NAV, SCHOOL, TRANSPORT, UNIFORM, UNIFORM_RULES } from '../data/content';
+import { CLUBS, CODE_OF_CONDUCT, DISCIPLINE, GENERAL_POLICY, HOUSES, SECTIONS, SCHOOL, TRANSPORT, UNIFORM, UNIFORM_RULES } from '../data/content';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Policies')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Policies')!.items!;
 
 function Checklist({ items }: { items: string[] }) {
   return (

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CircleAlert, Check, Send } from 'lucide-react';
 import { Link } from '../router';
-import { NAV, QUICK_LINKS, SCHOOL } from '../data/content';
+import { NAV, SCHOOL } from '../data/content';
 import { subscribeNewsletter } from '../api';
 import { FacebookIcon, YoutubeIcon } from './SocialIcons';
 import { RESULTS_URL, ADMIN_URL } from '../portal';
@@ -73,6 +73,14 @@ export function Footer() {
             <br />
             {SCHOOL.addressLines.join(', ')}
           </address>
+          <p className="pl-footer-contact">
+            {SCHOOL.phones.map((p) => (
+              <a key={p} href={`tel:${p.replace(/\s/g, '')}`}>
+                {p}
+              </a>
+            ))}
+            <a href={`mailto:${SCHOOL.email}`}>{SCHOOL.email}</a>
+          </p>
           <div className="socials">
             <a href={SCHOOL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
               <FacebookIcon />
@@ -93,34 +101,45 @@ export function Footer() {
           </ul>
         </div>
         <div>
-          <h4>Quick Links</h4>
+          <h4>For parents</h4>
           <ul>
-            {QUICK_LINKS.map((q) => (
-              <li key={q.to}>
-                <Link to={q.to}>{q.label}</Link>
-              </li>
-            ))}
+            <li>
+              <Link to="/admissions/inquiry">Apply online</Link>
+            </li>
+            <li>
+              <Link to="/admissions/visit">Book a campus visit</Link>
+            </li>
+            <li>
+              <a href={RESULTS_URL}>Results &amp; report cards</a>
+            </li>
+            <li>
+              <Link to="/school-life">Calendar &amp; news</Link>
+            </li>
+            <li>
+              <Link to="/updates/circulars">Circulars</Link>
+            </li>
+            <li>
+              <Link to="/updates/food-menu">Food menu</Link>
+            </li>
           </ul>
         </div>
         <div>
-          <h4>Contact Us</h4>
+          <h4>More</h4>
           <ul>
-            {SCHOOL.phones.map((p) => (
-              <li key={p}>
-                <a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a>
-              </li>
-            ))}
             <li>
-              <a href={`mailto:${SCHOOL.email}`}>{SCHOOL.email}</a>
-            </li>
-            <li>
-              <Link to="/contact">Find us on the map</Link>
+              <Link to="/updates/careers">Careers</Link>
             </li>
             <li>
               <Link to="/alumni">Alumni</Link>
             </li>
             <li>
-              <a href={RESULTS_URL}>Result Portal</a>
+              <Link to="/policies/general">School policies</Link>
+            </li>
+            <li>
+              <Link to="/updates/leaving-certificate">Leaving certificate</Link>
+            </li>
+            <li>
+              <Link to="/contact">Contact &amp; map</Link>
             </li>
           </ul>
         </div>

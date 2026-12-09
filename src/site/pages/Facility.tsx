@@ -3,10 +3,10 @@ import { PAGE_META } from '../data/pageMeta';
 import { Apple, BookOpen, HeartPulse, School } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { FeaturePhotos, PhotoMasonry } from '../components/ui';
-import { NAV } from '../data/content';
+import { SECTIONS } from '../data/content';
 import { PAGE_IMAGES } from '../data/generated';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Facility')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Facility')!.items!;
 
 function Environment() {
   return (

@@ -4,11 +4,11 @@ import { BookOpen, CalendarDays, Hourglass, LayoutGrid, MessagesSquare, Search, 
 import { PageShell } from '../components/PageShell';
 import { Dialog } from '../components/Overlay';
 import { Avatar, EmptyState, FeaturePhotos } from '../components/ui';
-import { NAV } from '../data/content';
+import { SECTIONS } from '../data/content';
 import { FACULTY, PAGE_IMAGES, type FacultyMember } from '../data/generated';
 import { siteApi } from '../../services/contentApi';
 
-const SIBLINGS = NAV.find((g) => g.label === 'Our People')!.items!;
+const SIBLINGS = SECTIONS.find((g) => g.label === 'Our People')!.items!;
 
 function Advisory() {
   return (

@@ -1,104 +1,76 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, FileText, GraduationCap, LayoutGrid, Mail, MapPin, Menu, Phone, Sparkles, Trophy, X } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronDown, LogIn, Mail, Menu, Phone, X } from 'lucide-react';
 import { Link, usePath } from '../router';
-import { NAV, QUICK_LINKS, SCHOOL, type NavGroup } from '../data/content';
-import { Arrow, useSiteUi } from './ui';
-import { AnnouncementBar } from './AnnouncementBar';
-import { RESULTS_URL } from '../portal';
+import { useHeroState } from './heroTint';
+import { LOGINS, NAV, SCHOOL, type NavGroup, type NavItem } from '../data/content';
 
 const isActive = (group: NavGroup, path: string) =>
-  group.to === path || (group.items ?? []).some((i) => i.to === path || (i.to.length > 1 && path.startsWith(i.to + '/'))) || (group.to !== '/' && path.startsWith(group.to.split('/').slice(0, 2).join('/') + '/'));
+  group.to === path || (group.items ?? []).some((i) => i.to === path || (i.to.length > 1 && path.startsWith(i.to + '/')));
 
-type DockPanel = 'links' | 'contact' | null;
+const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 
-/** Quick-access dock on the right edge (desktop): E-Brochure, Fast Facts, Quick Links and Contact. */
-function QuickDock() {
-  const { openFacts } = useSiteUi();
-  const [panel, setPanel] = useState<DockPanel>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  const path = usePath();
+/** A link that works for both site pages and the separate portals app. */
+function ItemLink({ item, onClick, tabIndex, className, style }: { item: NavItem; onClick?: () => void; tabIndex?: number; className?: string; style?: CSSProperties }) {
+  const body = (
+    <>
+      <strong>
+        {item.label}
+        {item.to.startsWith('http') && <ArrowUpRight size={14} aria-hidden="true" />}
+      </strong>
+      {item.blurb && <span>{item.blurb}</span>}
+    </>
+  );
+  return item.to.startsWith('http') ? (
+    <a href={item.to} onClick={onClick} tabIndex={tabIndex} className={className} style={style}>
+      {body}
+    </a>
+  ) : (
+    <Link to={item.to} onClick={onClick} tabIndex={tabIndex} className={className} style={style}>
+      {body}
+    </Link>
+  );
+}
 
-  useEffect(() => setPanel(null), [path]);
-  useEffect(() => {
-    if (!panel) return;
-    const off = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setPanel(null);
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setPanel(null);
-    document.addEventListener('mousedown', off);
-    document.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('mousedown', off);
-      document.removeEventListener('keydown', esc);
-    };
-  }, [panel]);
-
-  const toggle = (p: DockPanel) => setPanel((cur) => (cur === p ? null : p));
-
+/** One slim line above the header: the single most useful message for a parent. */
+function NoticeBar() {
   return (
-    <div className="dock" ref={ref} aria-label="Quick access">
-      <a href={SCHOOL.brochure} target="_blank" rel="noopener" className="dock-btn red">
-        <FileText aria-hidden="true" /> <span>E-Brochure</span>
-      </a>
-      <button type="button" className="dock-btn" onClick={openFacts}>
-        <Sparkles aria-hidden="true" /> <span>Fast Facts</span>
-      </button>
-      <button type="button" className={`dock-btn${panel === 'links' ? ' open' : ''}`} aria-expanded={panel === 'links'} aria-haspopup="true" onClick={() => toggle('links')}>
-        <LayoutGrid aria-hidden="true" /> <span>Quick Links</span>
-      </button>
-      <button type="button" className={`dock-btn${panel === 'contact' ? ' open' : ''}`} aria-expanded={panel === 'contact'} aria-haspopup="true" onClick={() => toggle('contact')}>
-        <Phone aria-hidden="true" /> <span>Contact</span>
-      </button>
-
-      {panel === 'links' && (
-        <div className="dock-pop" role="menu">
-          <strong>Quick Links</strong>
-          {QUICK_LINKS.map((q) => (
-            <Link key={q.to} to={q.to} role="menuitem">
-              {q.label}
-            </Link>
-          ))}
-          <hr />
-          <Link to="/alumni" role="menuitem">
-            <GraduationCap size={16} /> Alumni
+    <div className="pl-notice">
+      <div className="wrap pl-notice-inner">
+        <p>
+          <span className="pl-notice-dot" aria-hidden="true" />
+          Admissions open for {SCHOOL.admissionsYear} · Nursery to Grade 11 (CBSE)
+          <Link to="/admissions/visit">
+            Book a campus visit <ArrowRight size={14} aria-hidden="true" />
           </Link>
-          <a href={RESULTS_URL} role="menuitem">
-            <Trophy size={16} /> Result Portal
-          </a>
-        </div>
-      )}
-      {panel === 'contact' && (
-        <div className="dock-pop">
-          <strong>Contact us</strong>
-          {SCHOOL.phones.map((p) => (
-            <a key={p} href={`tel:${p.replace(/\s/g, '')}`}>
-              <Phone size={16} /> {p}
-            </a>
-          ))}
-          <a href={`mailto:${SCHOOL.email}`}>
-            <Mail size={16} /> {SCHOOL.email}
-          </a>
-          <Link to="/contact">
-            <MapPin size={16} /> Find us on the map
-          </Link>
-        </div>
-      )}
+        </p>
+        <a href={tel(SCHOOL.phones[0])} className="pl-notice-phone">
+          <Phone size={14} aria-hidden="true" /> {SCHOOL.phones[0]}
+        </a>
+      </div>
     </div>
   );
 }
 
-function DesktopNav({ path }: { path: string }) {
+/** Hover/click dropdowns. Closes on route change, Escape, or focus leaving. */
+function useDropdown(path: string) {
   const [open, setOpen] = useState<string | null>(null);
   const timer = useRef<number>(0);
-
   useEffect(() => setOpen(null), [path]);
-
-  const enter = (label: string) => {
-    window.clearTimeout(timer.current);
-    setOpen(label);
+  return {
+    open,
+    setOpen,
+    enter: (label: string) => {
+      window.clearTimeout(timer.current);
+      setOpen(label);
+    },
+    leave: () => {
+      timer.current = window.setTimeout(() => setOpen(null), 140);
+    },
   };
-  const leave = () => {
-    timer.current = window.setTimeout(() => setOpen(null), 140);
-  };
+}
 
+function DesktopNav({ path }: { path: string }) {
+  const dd = useDropdown(path);
   return (
     <nav className="nav" aria-label="Main">
       {NAV.map((g) => {
@@ -112,29 +84,37 @@ function DesktopNav({ path }: { path: string }) {
             </div>
           );
         }
-        const isOpen = open === g.label;
+        const isOpen = dd.open === g.label;
         return (
           <div
             key={g.label}
             className={`nav-item${isOpen ? ' open' : ''}`}
-            onMouseEnter={() => enter(g.label)}
-            onMouseLeave={leave}
-            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOpen(null)}
-            onKeyDown={(e) => e.key === 'Escape' && setOpen(null)}
+            onMouseEnter={() => dd.enter(g.label)}
+            onMouseLeave={dd.leave}
+            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && dd.setOpen(null)}
+            onKeyDown={(e) => e.key === 'Escape' && dd.setOpen(null)}
           >
-            <button type="button" className={`nav-trigger${active ? ' active' : ''}`} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : g.label)}>
+            <button type="button" className={`nav-trigger${active ? ' active' : ''}`} aria-expanded={isOpen} onClick={() => dd.setOpen(isOpen ? null : g.label)}>
               {g.label} <ChevronDown aria-hidden="true" />
             </button>
-            <div className={`mega${g.items.length < 4 ? ' single' : ''}`}>
-              {g.items.map((item) => (
-                <Link key={item.to} to={item.to} className={item.to === path ? 'active' : undefined} tabIndex={isOpen ? 0 : -1}>
-                  <strong>
-                    {item.label}
-                    {item.to.startsWith('http') && <ArrowUpRight size={14} />}
-                  </strong>
-                  {item.blurb && <span>{item.blurb}</span>}
+            <div className="mega pl-mega mx">
+              {g.image && (
+                <Link to={g.to} className="mx-feature" tabIndex={isOpen ? 0 : -1}>
+                  <img src={g.image} alt="" loading="lazy" />
+                  <span className="mx-feature-body">
+                    <small>{g.label}</small>
+                    <strong>{g.intro}</strong>
+                    <em>
+                      Explore <ArrowRight size={14} aria-hidden="true" />
+                    </em>
+                  </span>
                 </Link>
-              ))}
+              )}
+              <div className="mx-links">
+                {g.items.map((item, n) => (
+                  <ItemLink key={item.to} item={item} tabIndex={isOpen ? 0 : -1} className={`${item.to === path ? 'active' : ''}`} style={{ ['--n' as string]: n }} />
+                ))}
+              </div>
             </div>
           </div>
         );
@@ -143,10 +123,32 @@ function DesktopNav({ path }: { path: string }) {
   );
 }
 
+function LoginMenu({ path }: { path: string }) {
+  const dd = useDropdown(path);
+  const isOpen = dd.open === 'login';
+  return (
+    <div
+      className={`nav-item pl-login${isOpen ? ' open' : ''}`}
+      onMouseEnter={() => dd.enter('login')}
+      onMouseLeave={dd.leave}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && dd.setOpen(null)}
+      onKeyDown={(e) => e.key === 'Escape' && dd.setOpen(null)}
+    >
+      <button type="button" className="pl-login-btn" aria-expanded={isOpen} onClick={() => dd.setOpen(isOpen ? null : 'login')}>
+        <LogIn size={16} aria-hidden="true" /> Log in
+      </button>
+      <div className="mega pl-mega pl-login-menu">
+        {LOGINS.map((item) => (
+          <ItemLink key={item.label} item={item} tabIndex={isOpen ? 0 : -1} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Drawer({ path, onClose }: { path: string; onClose: () => void }) {
   const current = NAV.find((g) => isActive(g, path))?.label ?? null;
   const [open, setOpen] = useState<string | null>(current);
-  const { openFacts } = useSiteUi();
 
   useEffect(() => {
     const overflow = document.body.style.overflow;
@@ -176,6 +178,14 @@ function Drawer({ path, onClose }: { path: string; onClose: () => void }) {
           </button>
         </div>
         <div className="drawer-body">
+          <div className="pl-drawer-ctas">
+            <Link to="/admissions/inquiry" className="pm-btn gold" onClick={onClose}>
+              Apply now
+            </Link>
+            <Link to="/admissions/visit" className="pm-btn outline" onClick={onClose}>
+              <CalendarCheck /> Book a visit
+            </Link>
+          </div>
           {NAV.map((g) =>
             g.items ? (
               <div key={g.label} className={`drawer-group${open === g.label ? ' open' : ''}`}>
@@ -184,11 +194,17 @@ function Drawer({ path, onClose }: { path: string; onClose: () => void }) {
                 </button>
                 {open === g.label && (
                   <div className="drawer-sub">
-                    {g.items.map((i) => (
-                      <Link key={i.to} to={i.to} onClick={onClose} className={i.to === path ? 'active' : undefined}>
-                        {i.label}
-                      </Link>
-                    ))}
+                    {g.items.map((i) =>
+                      i.to.startsWith('http') ? (
+                        <a key={i.to} href={i.to} onClick={onClose}>
+                          {i.label}
+                        </a>
+                      ) : (
+                        <Link key={i.to} to={i.to} onClick={onClose} className={i.to === path ? 'active' : undefined}>
+                          {i.label}
+                        </Link>
+                      ),
+                    )}
                   </div>
                 )}
               </div>
@@ -200,53 +216,35 @@ function Drawer({ path, onClose }: { path: string; onClose: () => void }) {
               </div>
             ),
           )}
-          <div className={`drawer-group${open === 'Quick Links' ? ' open' : ''}`}>
-            <button type="button" aria-expanded={open === 'Quick Links'} onClick={() => setOpen(open === 'Quick Links' ? null : 'Quick Links')}>
-              Quick Links <ChevronDown />
+          <div className={`drawer-group${open === 'login' ? ' open' : ''}`}>
+            <button type="button" aria-expanded={open === 'login'} onClick={() => setOpen(open === 'login' ? null : 'login')}>
+              Log in <ChevronDown />
             </button>
-            {open === 'Quick Links' && (
+            {open === 'login' && (
               <div className="drawer-sub">
-                {QUICK_LINKS.map((i) => (
-                  <Link key={i.to} to={i.to} onClick={onClose} className={i.to === path ? 'active' : undefined}>
-                    {i.label}
-                  </Link>
-                ))}
-                <Link to="/alumni" onClick={onClose}>
-                  Alumni
-                </Link>
-                <a href={RESULTS_URL} onClick={onClose}>
-                  Result Portal
-                </a>
+                {LOGINS.map((i) =>
+                  i.to.startsWith('http') ? (
+                    <a key={i.label} href={i.to} onClick={onClose}>
+                      {i.label}
+                    </a>
+                  ) : (
+                    <Link key={i.label} to={i.to} onClick={onClose}>
+                      {i.label}
+                    </Link>
+                  ),
+                )}
               </div>
             )}
           </div>
         </div>
         <div className="drawer-foot">
           <div className="drawer-contact">
-            <a href={`tel:${SCHOOL.phones[0].replace(/\s/g, '')}`}>
+            <a href={tel(SCHOOL.phones[0])}>
               <Phone size={16} /> {SCHOOL.phones[0]}
             </a>
             <a href={`mailto:${SCHOOL.email}`}>
               <Mail size={16} /> {SCHOOL.email}
             </a>
-          </div>
-          <Link to="/admissions/inquiry" className="btn red" onClick={onClose}>
-            Admission inquiry <Arrow />
-          </Link>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <a href={SCHOOL.brochure} target="_blank" rel="noopener" className="btn ghost sm">
-              E-Brochure
-            </a>
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={() => {
-                onClose();
-                openFacts();
-              }}
-            >
-              Fast Facts
-            </button>
           </div>
         </div>
       </div>
@@ -258,10 +256,10 @@ export function Header() {
   const path = usePath();
   const [scrolled, setScrolled] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const { openQuickEnquiry } = useSiteUi();
+  const hero = useHeroState();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -271,8 +269,8 @@ export function Header() {
 
   return (
     <>
-      <AnnouncementBar />
-      <header className={`header${scrolled ? ' scrolled' : ''}`}>
+      <NoticeBar />
+      <header className={`header${scrolled ? ' scrolled' : ''}${hero ? ' is-tinted' : ''}${hero && !scrolled ? ' is-overlay' : ''}`}>
         <div className="wrap">
           <Link to="/" className="brand" aria-label="Lakshaya International School — home">
             <img className="brand-crest" src="/brand/crest-sticker.png" alt="" width={324} height={298} />
@@ -282,20 +280,17 @@ export function Header() {
             </span>
           </Link>
           <DesktopNav path={path} />
-          <button 
-            type="button" 
-            onClick={() => openQuickEnquiry?.()} 
-            className="btn red sm header-cta"
-            aria-label="Open Admissions Quick Inquiry"
-          >
-            Apply now
-          </button>
+          <div className="pl-header-actions">
+            <LoginMenu path={path} />
+            <Link to="/admissions/inquiry" className="btn red sm header-cta">
+              Apply now
+            </Link>
+          </div>
           <button type="button" className="burger" onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}>
             <Menu />
           </button>
         </div>
       </header>
-      <QuickDock />
       {drawer && <Drawer path={path} onClose={() => setDrawer(false)} />}
     </>
   );
