@@ -21,6 +21,14 @@ export const SCHOOL = {
   admissionsYear: '2027-28',
   inquirySession: '2027-2028',
   ageAsOn: '2027-03-31',
+  // Empty here; filled from the admin console's Site Settings when the school saves them (siteInfo.ts).
+  whatsapp: '',
+  instagram: '',
+  linkedin: '',
+  x: '',
+  officeHours: '',
+  vision: '',
+  mission: '',
 };
 
 export interface NavItem {

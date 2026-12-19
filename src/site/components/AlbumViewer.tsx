@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Images, Pause, Play, X } from 'lucide-react';
+import { Dialog } from './Overlay';
 import { siteApi, type Album, type AlbumItem } from '../../services/contentApi';
 
 // Albums managed in the admin console, shown as an immersive, story-style viewer.
 
 const AUTO_MS = 4500;
 
-function Viewer({ album, onClose }: { album: Album; onClose: () => void }) {
+type LoadAlbum = (slug: string) => Promise<{ items: AlbumItem[] }>;
+
+function Viewer({ album, load, onClose }: { album: Album; load: LoadAlbum; onClose: () => void }) {
   const [items, setItems] = useState<AlbumItem[] | null>(null);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -16,8 +19,8 @@ function Viewer({ album, onClose }: { album: Album; onClose: () => void }) {
   const go = useCallback((d: number) => setI((v) => (n ? (v + d + n) % n : 0)), [n]);
 
   useEffect(() => {
-    siteApi.album(album.slug).then((a) => setItems(a.items)).catch(() => setItems([]));
-  }, [album.slug]);
+    load(album.slug).then((a) => setItems(a.items)).catch(() => setItems([]));
+  }, [album.slug, load]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -121,22 +124,11 @@ function Viewer({ album, onClose }: { album: Album; onClose: () => void }) {
   );
 }
 
-/** "Fresh from campus": albums the school added in the admin console. Renders nothing if there are none. */
-export function LiveAlbums() {
-  const [albums, setAlbums] = useState<Album[]>([]);
+/** Album covers that open the full-screen viewer. */
+export function AlbumGrid({ albums, load }: { albums: Album[]; load: LoadAlbum }) {
   const [open, setOpen] = useState<Album | null>(null);
-  useEffect(() => {
-    siteApi.albums({ limit: 12 }).then((r) => setAlbums(r.items)).catch(() => setAlbums([]));
-  }, []);
-  if (!albums.length) return null;
   return (
-    <section style={{ marginBottom: 40 }}>
-      <div className="section-head">
-        <div>
-          <span className="eyebrow">Fresh from campus</span>
-          <h2>Latest albums</h2>
-        </div>
-      </div>
+    <>
       <div className="live-albums">
         {albums.map((a) => (
           <button key={a.id} type="button" className="live-album" onClick={() => setOpen(a)}>
@@ -151,7 +143,65 @@ export function LiveAlbums() {
           </button>
         ))}
       </div>
-      {open && <Viewer album={open} onClose={() => setOpen(null)} />}
+      {open && <Viewer album={open} load={load} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+/** Videos added in the admin console. Renders nothing if there are none. */
+export function LiveVideos() {
+  const [videos, setVideos] = useState<AlbumItem[]>([]);
+  const [open, setOpen] = useState<AlbumItem | null>(null);
+  useEffect(() => {
+    siteApi.videos().then(setVideos).catch(() => setVideos([]));
+  }, []);
+  if (!videos.length) return null;
+  return (
+    <section id="videos" style={{ marginBottom: 40 }}>
+      <div className="section-head">
+        <div>
+          <span className="eyebrow">Watch</span>
+          <h2>Videos</h2>
+        </div>
+      </div>
+      <div className="grid grid-3">
+        {videos.map((v) => (
+          <button key={v.id} type="button" className="video-card" onClick={() => setOpen(v)} aria-label={`Play ${v.title || 'video'}`}>
+            <img src={`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`} width={480} height={360} alt="" loading="lazy" />
+            <span className="play">
+              <Play fill="currentColor" />
+            </span>
+            {v.title && <span className="label">{v.title}</span>}
+          </button>
+        ))}
+      </div>
+      <Dialog open={!!open} onClose={() => setOpen(null)} label={open?.title || 'Video'} wide>
+        {open && (
+          <div className="video">
+            <iframe src={`https://www.youtube-nocookie.com/embed/${open.youtubeId}?autoplay=1&rel=0`} title={open.title || 'Video'} allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+          </div>
+        )}
+      </Dialog>
+    </section>
+  );
+}
+
+/** "Fresh from campus": albums the school added in the admin console. Renders nothing if there are none. */
+export function LiveAlbums() {
+  const [albums, setAlbums] = useState<Album[]>([]);
+  useEffect(() => {
+    siteApi.albums({ limit: 12 }).then((r) => setAlbums(r.items)).catch(() => setAlbums([]));
+  }, []);
+  if (!albums.length) return null;
+  return (
+    <section style={{ marginBottom: 40 }}>
+      <div className="section-head">
+        <div>
+          <span className="eyebrow">Fresh from campus</span>
+          <h2>Latest albums</h2>
+        </div>
+      </div>
+      <AlbumGrid albums={albums} load={siteApi.album} />
     </section>
   );
 }

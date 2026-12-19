@@ -26,6 +26,9 @@ export const SITE_PAGES: Record<string, PageMetaInfo> = {
   '/alumni/directory': { title: 'Alumni Directory', description: 'Find approved Lakshaya alumni by batch and profession (alumni log-in required).' },
   '/alumni/register': { title: 'Alumni Registration', description: 'Former Lakshaya students: register to join the alumni network.' },
   '/alumni/events': { title: 'Alumni Events', description: 'Reunions, homecomings and career talks hosted by the school.' },
+  '/alumni/news': { title: 'Alumni News', description: 'News, stories and albums for Lakshaya alumni (alumni log-in required).' },
+  '/alumni/give-back': { title: 'Give Back', description: 'Lakshaya alumni: offer to mentor students or support the school.' },
+  '/alumni/profile': { title: 'My Alumni Profile', description: 'Update your details and choose what other alumni can see.' },
   '/alumni/login': { title: 'Alumni Log in', description: 'Log in to the Lakshaya alumni network to find batchmates and register for events.' },
 };
 

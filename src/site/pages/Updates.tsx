@@ -20,9 +20,7 @@ function ActivitySchedule() {
           difficulties, the many false starts, and the painful groping. We see our past achievements as the end results of…”
           <cite>— Eric Hoffer</cite>
         </blockquote>
-        <EmptyState icon={FileText} title="No schedule published yet">
-          The current activity schedule will appear here once it is released.
-        </EmptyState>
+        <PostList type="activity_schedule" icon={FileText} emptyTitle="No schedule published yet" empty="The current activity schedule will appear here once it is released." />
       </div>
     </div>
   );
@@ -52,6 +50,15 @@ function LeavingCertificate() {
   const list = LEAVING_CERTIFICATES.filter((c) => !n || (by === 'Name' ? c.name : c.standard).toLowerCase().includes(n));
   return (
     <div>
+      <div className="card navy cms-cta" style={{ marginBottom: 32 }}>
+        <div>
+          <h3>Need a leaving certificate?</h3>
+          <p style={{ marginTop: 8 }}>Parents can request it online and download it once the school has issued it. Log in with the admission number.</p>
+        </div>
+        <a href={RESULTS_URL} className="btn gold">
+          Request online
+        </a>
+      </div>
       <div className="toolbar">
         <div className="seg" role="group" aria-label="Search by">
           {(['Name', 'Standard'] as const).map((b) => (

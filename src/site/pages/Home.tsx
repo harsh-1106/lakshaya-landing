@@ -11,7 +11,7 @@ import { siteApi } from '../../services/contentApi';
 import { useHeroTint } from '../components/heroTint';
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
-const tel = `tel:${SCHOOL.phones[0].replace(/\s/g, '')}`;
+const tel = () => `tel:${SCHOOL.phones[0].replace(/\s/g, '')}`;
 const img = PAGE_IMAGES as Record<string, string[]>;
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -561,7 +561,7 @@ function Visit() {
             </Link>
           </div>
           <div className="hx-visit-contact">
-            <a href={tel}>
+            <a href={tel()}>
               <Phone size={16} /> {SCHOOL.phones.join('  ·  ')}
             </a>
             <a href={SCHOOL.mapLink} target="_blank" rel="noopener noreferrer">

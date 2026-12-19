@@ -4,7 +4,8 @@
  *
  * Typed calls to lakshya-backend (/api/v1). Shapes mirror the backend DTOs.
  */
-import { api, downloadFile, setToken, refreshSession, type Audience, type Page } from './api';
+import { api, downloadFile, setToken, hasToken, refreshSession, type Audience, type Page } from './api';
+import type { Album, AlbumItem, Appointment, FileRef, Host, Post, Slots } from './contentApi';
 
 export type ID = string;
 
@@ -72,6 +73,54 @@ export interface Alumnus {
   createdAt: string;
 }
 
+export interface AlumniPrivacy {
+  showEmail: boolean;
+  showPhone: boolean;
+  showCity: boolean;
+  inDirectory: boolean;
+}
+export interface AlumniInterests {
+  mentorship: boolean;
+  donation: boolean;
+  volunteering: boolean;
+}
+/** The logged-in alumnus's own record. */
+export type AlumniProfile = Omit<Alumnus, 'status' | 'rejectionReason'> & {
+  privacy?: Partial<AlumniPrivacy>;
+  interests?: Partial<AlumniInterests>;
+  announcements: boolean;
+};
+export interface AlumniProfileInput {
+  phone?: string | null;
+  city?: string;
+  country?: string;
+  profession?: string;
+  organization?: string;
+  linkedin?: string | null;
+  achievements?: string;
+  bio?: string;
+  privacy?: Partial<AlumniPrivacy>;
+  interests?: Partial<AlumniInterests>;
+  announcements?: boolean;
+}
+
+export type PledgeType = 'donation' | 'mentorship';
+export type PledgeStatus = 'new' | 'contacted' | 'closed';
+/** An alumnus's offer to mentor or donate. */
+export interface Pledge {
+  id: ID;
+  type: PledgeType;
+  message: string;
+  amountRange: string | null;
+  areas: string[];
+  availability: string | null;
+  status: PledgeStatus;
+  createdAt: string;
+  /** Admin list only */
+  alumni?: { id: ID; name: string; email: string; phone: string | null; batchYear: number } | null;
+  staffNote?: string | null;
+}
+
 export interface AlumniRegistration {
   name: string;
   email: string;
@@ -96,6 +145,7 @@ export interface DirectoryEntry {
   linkedin: string | null;
   bio: string;
   achievements: string;
+  hasPhoto?: boolean;
   city: string | null;
   country: string | null;
   email: string | null;
@@ -110,7 +160,7 @@ export interface AlumniEvent {
   endAt: string | null;
   venue: string | null;
   onlineLink: string | null;
-  coverImage: string | null;
+  coverImage: FileRef | null;
   capacity: number | null;
   registeredCount: number;
   registrationOpen: boolean;
@@ -151,9 +201,13 @@ export interface Story {
   title: string;
   slug?: string;
   body?: string;
-  image?: string | null;
+  image?: FileRef | null;
   featured?: boolean;
-  alumni?: { name: string; batchYear?: number } | null;
+  alumni?: { id?: ID; name: string; batchYear?: number } | null;
+  /** Admin list only */
+  showOnPublicSite?: boolean;
+  status?: PublishStatus;
+  publishedAt?: string | null;
 }
 
 export interface Me {
@@ -220,6 +274,38 @@ export interface StudentResult {
   academicYear?: string | null;
 }
 
+export interface StudentEnrollment {
+  academicYear: { id: ID; label: string | null };
+  class: { id: ID; name: string | null };
+  division: string | null;
+  rollNo: string | null;
+}
+export type GuardianRelation = 'father' | 'mother' | 'guardian' | 'other';
+export interface StudentProfile {
+  id: ID;
+  admissionNo: string;
+  grNo: string | null;
+  name: string;
+  dob: string | null;
+  gender: string | null;
+  admissionDate: string | null;
+  current: StudentEnrollment | null;
+  guardians: { relation: GuardianRelation; name: string; email: string | null; phone: string | null; isPrimary?: boolean; emailVerified?: boolean }[];
+  status: string;
+  communicationPrefs?: { announcements?: boolean };
+}
+export interface StudentCertificate {
+  id: ID;
+  academicYear: string | null;
+  status: 'requested' | 'under_review' | 'approved' | 'issued' | 'rejected' | 'superseded';
+  serialNo: string | null;
+  request: { requestedAt: string; reason: string } | null;
+  issuedAt: string | null;
+  rejectionReason: string | null;
+  pdfReady: boolean;
+  createdAt: string;
+}
+
 /** What the public check of a result card / leaving certificate returns (name is partly masked). */
 export interface VerifiedDocument {
   documentType: 'result' | 'leaving_certificate' | string;
@@ -245,6 +331,15 @@ function finish(aud: Audience, s: Session): LoginResult {
   return { signedIn: false, challengeId: String(s.challengeId), expiresIn: s.expiresIn };
 }
 
+/** Same rule as the backend. Returns a message, or '' when the password is fine. */
+export const PASSWORD_HINT = 'At least 10 characters, with a letter and a number.';
+export function passwordProblem(p: string) {
+  if (p.length < 10) return 'Use at least 10 characters.';
+  if (!/[A-Za-z]/.test(p)) return 'Include at least one letter.';
+  if (!/\d/.test(p)) return 'Include at least one number.';
+  return '';
+}
+
 // ── Public website ─────────────────────────────────────────────────────────
 export const publicApi = {
   submitInquiry: (data: NewInquiry) => api.post<{ id: ID; message: string }>('/public/inquiries', data),
@@ -252,6 +347,8 @@ export const publicApi = {
   alumniStories: () => api.get<Story[]>('/public/alumni-stories'),
   /** Check a printed result card / leaving certificate (reference number + date of birth). */
   verifyDocument: (refNo: string, dob: string) => api.post<VerifiedDocument>('/public/verify', { refNo, dob }),
+  /** The QR code on a printed document carries this token. */
+  verifyByToken: (token: string) => api.get<VerifiedDocument>(`/public/verify/${encodeURIComponent(token)}`),
 };
 
 // ── Sessions (all audiences) ───────────────────────────────────────────────
@@ -268,7 +365,9 @@ export const auth = {
   studentSetPassword: async (setupToken: string, password: string) => finish('student', await api.post<Session>('/auth/student/set-password', { setupToken, password })),
   studentLogin: async (admissionNo: string, password: string) => finish('student', await api.post<Session>('/auth/student/login', { admissionNo, password })),
 
-  forgotPassword: (identifier: string) => api.post<{ message: string }>('/auth/forgot-password', { identifier }),
+  /** identifier = email (staff, alumni) or admission number (student). Always answers the same message. */
+  forgotPassword: (accountType: 'staff' | 'student' | 'alumni', identifier: string) => api.post<{ message: string }>('/auth/forgot-password', { accountType, identifier }),
+  resetPassword: (token: string, password: string) => api.post<{ message: string }>('/auth/reset-password', { token, password }),
 
   /**
    * Restore a session after a page reload (refresh cookie → token → profile).
@@ -276,7 +375,8 @@ export const auth = {
    * be taken for a student / alumni one: the account type has to match.
    */
   restore: async (aud: Audience): Promise<Me | null> => {
-    if (!(await refreshSession(aud))) return null;
+    // Already logged in on this page load: no need to renew the session on every page change.
+    if (!hasToken(aud) && !(await refreshSession(aud))) return null;
     try {
       const me = await api.get<Me>('/auth/me', { auth: aud });
       if (me?.type && me.type !== aud) {
@@ -326,7 +426,10 @@ export const adminApi = {
   deleteAlumniEvent: (id: ID) => api.del(`/admin/alumni-events/${id}`, staff),
   eventRegistrations: (id: ID) => api.get<EventRegistration[]>(`/admin/alumni-events/${id}/registrations`, staff),
 
-  emailLogs: (q: { page?: number; limit?: number; status?: string; q?: string } = {}) =>
+  /** Own account (any staff member). */
+  changeMyPassword: (currentPassword: string, newPassword: string) => api.post<{ message?: string }>('/admin/me/change-password', { currentPassword, newPassword }, staff),
+
+  emailLogs: (q: { page?: number; limit?: number; status?: string; to?: string } = {}) =>
     api.page<EmailLog>('/admin/email-logs', { ...staff, query: { limit: 25, ...q } }),
 };
 
@@ -334,7 +437,20 @@ export const adminApi = {
 const alumni = { auth: 'alumni' as const };
 
 export const alumniApi = {
-  profile: () => api.get<Alumnus>('/alumni/profile', alumni),
+  profile: () => api.get<AlumniProfile>('/alumni/profile', alumni),
+  updateProfile: (data: AlumniProfileInput) => api.patch<AlumniProfile>('/alumni/profile', data, alumni),
+  uploadPhoto: (file: File) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return api.post<{ url: string }>('/alumni/profile/photo', fd, alumni);
+  },
+  myPhoto: () => api.get<{ url: string }>('/alumni/profile/photo', alumni),
+  memberPhoto: (id: ID) => api.get<{ url: string }>(`/alumni/directory/${id}/photo`, alumni),
+  news: () => api.get<Post[]>('/alumni/news', alumni),
+  gallery: () => api.get<Album[]>('/alumni/gallery', alumni),
+  album: (slug: string) => api.get<Album & { items: AlbumItem[] }>(`/alumni/gallery/${slug}`, alumni),
+  pledges: () => api.get<Pledge[]>('/alumni/pledges', alumni),
+  createPledge: (data: { type: PledgeType; message?: string; amountRange?: string; areas?: string[]; availability?: string }) => api.post<Pledge>('/alumni/pledges', data, alumni),
   directory: (q: { page?: number; limit?: number; batch?: number; city?: string; profession?: string; q?: string } = {}) =>
     api.page<DirectoryEntry>('/alumni/directory', { ...alumni, query: { limit: 24, ...q } }),
   events: () => api.get<AlumniEvent[]>('/alumni/events', alumni),
@@ -349,6 +465,23 @@ const student = { auth: 'student' as const };
 export const studentApi = {
   results: () => api.get<StudentResult[]>('/student/results', student),
   downloadResult: (id: ID) => api.get<{ url: string; expiresIn: number; refNo: string }>(`/student/results/${id}/download`, student),
+
+  profile: () => api.get<StudentProfile>('/student/profile', student),
+  updateContacts: (guardians: { relation: GuardianRelation; email?: string | null; phone?: string | null }[]) => api.patch<StudentProfile>('/student/profile', { guardians }, student),
+  changePassword: (currentPassword: string, newPassword: string) => api.post<{ message: string }>('/student/change-password', { currentPassword, newPassword }, student),
+  setAnnouncements: (announcements: boolean) => api.patch<{ announcements: boolean }>('/student/preferences', { announcements }, student),
+
+  certificates: () => api.get<StudentCertificate[]>('/student/certificates', student),
+  requestCertificate: (reason: string) => api.post<StudentCertificate>('/student/certificates/request', { reason }, student),
+  downloadCertificate: (id: ID) => api.get<{ url: string }>(`/student/certificates/${id}/download`, student),
+
+  appointments: () => api.get<Appointment[]>('/student/appointments', student),
+  hosts: () => api.get<Host[]>('/student/appointments/hosts', student),
+  slots: (hostId: ID, date: string) => api.get<Slots>(`/student/appointments/hosts/${hostId}/slots`, { ...student, query: { date } }),
+  bookAppointment: (data: { hostId: ID; startAt: string; purpose: string; message?: string; mode?: 'in_person' | 'online' }) => api.post<Appointment>('/student/appointments', data, student),
+  cancelAppointment: (id: ID, reason: string) => api.post<Appointment>(`/student/appointments/${id}/cancel`, { reason }, student),
+  acceptNewTime: (id: ID) => api.post<Appointment>(`/student/appointments/${id}/accept-proposal`, undefined, student),
+  calendarFile: (id: ID) => downloadFile(`/student/appointments/${id}/ics`, 'appointment.ics', undefined, 'student'),
 };
 
 export type { Page };

@@ -3,7 +3,7 @@ import { CircleAlert, CircleCheck, ExternalLink, Mail, MapPin, Phone } from 'luc
 import { PageShell } from '../components/PageShell';
 import { SCHOOL } from '../data/content';
 import { sendContactMessage, type ContactMessage } from '../api';
-import { FacebookIcon, YoutubeIcon } from '../components/SocialIcons';
+import { SocialLinks } from '../components/SocialIcons';
 
 const EMPTY: ContactMessage = { name: '', email: '', mobile: '', subject: '' };
 
@@ -86,6 +86,12 @@ export function ContactPage() {
               <a href={`mailto:${SCHOOL.email}`} style={{ display: 'block', marginTop: 6, fontWeight: 600, color: 'var(--navy)' }}>
                 {SCHOOL.email}
               </a>
+              {SCHOOL.officeHours && (
+                <>
+                  <h4 style={{ marginTop: 16 }}>Office hours</h4>
+                  <p style={{ marginTop: 6 }}>{SCHOOL.officeHours}</p>
+                </>
+              )}
             </div>
           </div>
           <div className="card navy contact-card" data-reveal style={{ ['--d' as string]: '160ms' }}>
@@ -95,12 +101,7 @@ export function ContactPage() {
             <div>
               <h4>Follow on</h4>
               <div className="socials" style={{ marginTop: 12 }}>
-                <a href={SCHOOL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-                  <FacebookIcon />
-                </a>
-                <a href={SCHOOL.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                  <YoutubeIcon />
-                </a>
+                <SocialLinks />
               </div>
             </div>
           </div>
@@ -109,7 +110,7 @@ export function ContactPage() {
         <div className="split" style={{ alignItems: 'start' }}>
           <div data-reveal>
             <span className="eyebrow">Find us</span>
-            <h2 style={{ marginTop: 14, marginBottom: 24 }}>Opp. Applewoods Township</h2>
+            <h2 style={{ marginTop: 14, marginBottom: 24 }}>{SCHOOL.addressLines[0]}</h2>
             <div className="map">
               <iframe src={SCHOOL.mapEmbed} title="Map to Lakshaya International School" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
             </div>

@@ -3967,3 +3967,125 @@
     animation: none;
   }
 }
+
+/* Pages built in the admin console */
+.lis .cms-page > * {
+  min-width: 0;
+}
+
+.lis .cms-text :is(ul, ol) {
+  margin: 14px 0;
+  padding-left: 1.3em;
+}
+
+.lis .cms-text ul {
+  list-style: disc;
+}
+
+.lis .cms-text ol {
+  list-style: decimal;
+}
+
+.lis .cms-text a {
+  color: var(--royal);
+  text-decoration: underline;
+}
+
+.lis .cms-text table {
+  display: block;
+  overflow-x: auto;
+}
+
+.lis .cms-figure {
+  margin: 0;
+}
+
+.lis .cms-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+
+.lis .cms-figure figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.lis .cms-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.lis .cms-gallery img,
+.lis .cms-card-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.lis .cms-card-img {
+  margin-bottom: 14px;
+}
+
+.lis .cms-faq details {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+
+.lis .cms-faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.lis .cms-faq details > div {
+  margin-top: 10px;
+}
+
+.lis .cms-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(22px, 4vw, 36px);
+}
+
+/* Alumni profile */
+.lis .al-photo,
+.lis-portal .al-photo {
+  display: inline-grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--gold);
+}
+
+.lis .al-photo.ph {
+  background: #eef2f9;
+  color: var(--navy);
+}
+
+.lis .al-photo.ph svg {
+  width: 44px;
+  height: 44px;
+}
+
+.lis-portal .al-photo.sm {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.lis .al-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}

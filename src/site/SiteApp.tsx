@@ -8,6 +8,8 @@ import './home.css';
 import './pages.css';
 import { RouterBridge, legacyRedirect, navigate, usePath } from './router';
 import { configureBackend } from '../services/api';
+import type { SitePage } from '../services/contentApi';
+import { useSiteInfo } from './siteInfo';
 
 // Optional direct API URL (e.g. https://api.school.in/api/v1); by default /api is proxied (next.config.ts).
 configureBackend(process.env.NEXT_PUBLIC_API_URL);
@@ -38,6 +40,7 @@ import { UPDATE_PATHS, UpdatesPage } from './pages/Updates';
 import { FOCUS_PATHS, FocusPage } from './pages/Focus';
 import { NotFoundPage } from './pages/NotFound';
 import { ALUMNI_PATHS, AlumniPage } from './pages/Alumni';
+import { CmsPage } from './pages/CmsPage';
 
 function route(path: string): ReactElement {
   if (path === '/') return <HomePage />;
@@ -136,8 +139,10 @@ function useReveal(key: string) {
 
 
 
-export function SiteApp() {
+/** cmsPage: a page the school built in the admin console, loaded by the server for this address. */
+export function SiteApp({ cmsPage }: { cmsPage?: SitePage | null }) {
   const path = usePath();
+  useSiteInfo();
   const [facts, setFacts] = useState(false);
   const [video, setVideo] = useState(false);
   const [inquiryModal, setInquiryModal] = useState<{ open: boolean; grade?: string }>({ open: false });
@@ -170,7 +175,7 @@ export function SiteApp() {
         <ScrollProgress />
         <Header />
         <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
-          <Fragment key={path}>{route(path)}</Fragment>
+          <Fragment key={path}>{cmsPage ? <CmsPage page={cmsPage} /> : route(path)}</Fragment>
         </main>
         <Footer />
         <QuickFloatingDock />

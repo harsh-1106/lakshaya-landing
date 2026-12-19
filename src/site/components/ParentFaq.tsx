@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from '../router';
 import { DISCLOSURE_DOCS, SCHOOL } from '../data/content';
 
-const tel = `tel:${SCHOOL.phones[0].replace(/\s/g, '')}`;
+const tel = () => `tel:${SCHOOL.phones[0].replace(/\s/g, '')}`;
 
 /** Questions parents ask — answers taken from the school's admission and policy pages. */
 export function ParentFaq() {
@@ -36,7 +36,7 @@ export function ParentFaq() {
           ) : (
             'Call '
           )}
-          <a href={tel}>{SCHOOL.phones[0]}</a> for current details.
+          <a href={tel()}>{SCHOOL.phones[0]}</a> for current details.
         </>
       ),
     },

@@ -237,7 +237,55 @@ export interface Appointment {
   mode: 'in_person' | 'online';
   meetingLink: string | null;
   internalNotes?: string | null;
+  /** The school suggested another time (status "proposed"). */
+  proposedSlot?: { startAt: string; endAt?: string } | null;
+  cancelReason?: string | null;
   createdAt: string;
+}
+
+// ── Site settings, disclosures, pages, menus ──────────────────────────────
+export interface SiteInfo {
+  school?: { name?: string; shortName?: string; affiliation?: string; motto?: string; vision?: string; mission?: string };
+  contact?: { email?: string; phones?: string[]; address?: string; mapEmbedUrl?: string; officeHours?: string };
+  social?: { facebook?: string; instagram?: string; youtube?: string; linkedin?: string; x?: string; whatsappNumber?: string };
+  brochureFile?: { id: ID; url: string | null } | null;
+}
+
+export interface DisclosureSection {
+  section: string;
+  items: { id: ID; title: string; value: string | null; file: FileRef | null }[];
+}
+
+export type PageSection = 'about' | 'policies' | 'curriculum' | 'facilities' | 'admissions' | 'custom';
+export type PageBlock =
+  | { type: 'richText'; data: { html: string } }
+  | { type: 'image'; data: { fileId: ID; alt?: string; caption?: string } }
+  | { type: 'gallery'; data: { fileIds?: ID[]; albumId?: ID } }
+  | { type: 'cards'; data: { title?: string; items: { title: string; text?: string; fileId?: ID; link?: string }[] } }
+  | { type: 'faq'; data: { items: { question: string; answer: string }[] } }
+  | { type: 'download'; data: { items: { title: string; fileId: ID }[] } }
+  | { type: 'video'; data: { youtubeId?: string; youtube?: string; title?: string } }
+  | { type: 'cta'; data: { title: string; text?: string; buttonLabel: string; link: string } };
+
+export interface SitePage {
+  id: ID;
+  slug: string;
+  title: string;
+  section: PageSection;
+  blocks: PageBlock[];
+  /** File id → public URLs, for the ids used in blocks. */
+  files: Record<string, FileRef | null>;
+  seo: { metaTitle?: string; metaDescription?: string };
+  status: PublishStatus;
+  order: number;
+  updatedAt: string;
+}
+
+export interface MenuLink {
+  label: string;
+  url: string | null;
+  openInNewTab: boolean;
+  children: MenuLink[];
 }
 
 // ── Public website ────────────────────────────────────────────────────────
@@ -251,6 +299,11 @@ export const siteApi = {
   album: (slug: string) => api.get<Album & { items: AlbumItem[] }>(`/public/albums/${slug}`),
   people: (type?: PersonType) => api.get<Person[]>('/public/people', { query: { type } }),
   jobs: () => api.get<Job[]>('/public/jobs'),
+  settings: () => api.get<SiteInfo>('/public/settings'),
+  videos: () => api.get<AlbumItem[]>('/public/videos'),
+  disclosures: () => api.get<DisclosureSection[]>('/public/disclosures'),
+  page: (slug: string) => api.get<SitePage>(`/public/pages/${slug}`),
+  menu: (location: 'header' | 'footer' | 'quick_links') => api.get<{ location: string; items: MenuLink[] }>(`/public/menus/${location}`),
   /** Multipart: name, email, phone, experience?, currentOrganization?, coverLetter?, resume (PDF/DOC). */
   applyForJob: (jobId: ID, form: FormData) => api.post<{ id: ID; message: string }>(`/public/jobs/${jobId}/apply`, form),
 
@@ -273,7 +326,7 @@ const staff = { auth: 'staff' as const };
 
 export const contentAdmin = {
   /** Upload an image/document; returns the public file (use its id in content). */
-  upload: (file: File, folder: 'gallery' | 'posts' | 'people' | 'documents' | 'media' = 'media') => {
+  upload: (file: File, folder: 'gallery' | 'posts' | 'people' | 'documents' | 'media' | 'pages' = 'media') => {
     const fd = new FormData();
     fd.append('file', file);
     fd.append('folder', folder);
@@ -310,6 +363,11 @@ export const contentAdmin = {
   applications: (q: { jobId?: ID; status?: Application['status']; q?: string; page?: number } = {}) => api.page<Application>('/admin/job-applications', { ...staff, query: { limit: 25, ...q } }),
   updateApplication: (id: ID, d: { status?: Application['status']; notes?: string }) => api.patch<Application>(`/admin/job-applications/${id}`, d, staff),
   resumeLink: (id: ID) => api.get<{ url: string }>(`/admin/job-applications/${id}/resume`, staff),
+
+  videos: () => api.page<AlbumItem>('/admin/videos', { ...staff, query: { limit: 100 } }),
+  createVideo: (d: { youtube: string; title?: string; caption?: string; order?: number }) => api.post<AlbumItem>('/admin/videos', d, staff),
+  updateVideo: (id: ID, d: { youtube?: string; title?: string; caption?: string; order?: number }) => api.patch<AlbumItem>(`/admin/videos/${id}`, d, staff),
+  deleteVideo: (id: ID) => api.del(`/admin/videos/${id}`, staff),
 
   hosts: () => api.get<Host[]>('/admin/appointment-hosts', staff),
   createHost: (d: HostInput) => api.post<Host>('/admin/appointment-hosts', d, staff),

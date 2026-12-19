@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import {
   BadgeCheck,
   CalendarDays,
@@ -14,29 +14,24 @@ import {
   MailCheck,
   MapPin,
   Mic,
+  Phone,
   Search,
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { PageShell } from '../components/PageShell';
 import { Dialog } from '../components/Overlay';
 import { Arrow, Avatar, EmptyState } from '../components/ui';
 import { Link, navigate } from '../router';
 import { LinkedinIcon } from '../components/SocialIcons';
 import { HOUSES, SCHOOL } from '../data/content';
-import { ApiError, onAuthChange } from '../../services/api';
-import { alumniApi, auth, publicApi, type AlumniEvent, type DirectoryEntry, type Me, type Story } from '../../services/schoolApi';
+import { PORTAL_URL } from '../portal';
+import { AlumniNews, GiveBack, MyProfile, StoryCard } from './AlumniMember';
+import { MembersOnly, Shell, SignedInBar, errText, useAlumniSession } from './alumniShared';
+import { ApiError } from '../../services/api';
+import { PASSWORD_HINT, alumniApi, auth, passwordProblem, publicApi, type AlumniEvent, type DirectoryEntry, type Story } from '../../services/schoolApi';
 
 // The alumni network runs on lakshya-backend: alumni register, confirm their email with a code,
 // the school approves them, then they log in to see the directory and register for events.
-
-export const ALUMNI_NAV = [
-  { label: 'Overview', to: '/alumni' },
-  { label: 'Directory', to: '/alumni/directory' },
-  { label: 'Events', to: '/alumni/events' },
-  { label: 'Register', to: '/alumni/register' },
-  { label: 'Log in', to: '/alumni/login' },
-];
 
 const FIRST_BATCH = 2015;
 const THIS_YEAR = new Date().getFullYear();
@@ -45,77 +40,6 @@ const CLASSES = ['Nursery', 'Junior KG', 'Senior KG', ...Array.from({ length: 12
 
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-
-const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Something went wrong. Please try again.');
-
-function Shell({ path, title, heading, lead, children }: { path: string; title: string; heading?: ReactElement; lead: string; children: ReactNode }) {
-  return (
-    <PageShell group="Alumni" title={title} heading={heading} lead={lead} siblings={ALUMNI_NAV} path={path} noCta>
-      {children}
-    </PageShell>
-  );
-}
-
-// ---------- Alumni session (restored from the refresh cookie after a reload) ----------
-
-type SessionState = { status: 'loading' } | { status: 'out' } | { status: 'in'; me: Me };
-
-function useAlumniSession() {
-  const [s, setS] = useState<SessionState>({ status: 'loading' });
-  useEffect(() => {
-    let live = true;
-    auth.restore('alumni').then((me) => live && setS(me ? { status: 'in', me } : { status: 'out' }));
-    const off = onAuthChange((aud, signedIn) => {
-      if (aud === 'alumni' && !signedIn) setS({ status: 'out' });
-    });
-    return () => {
-      live = false;
-      off();
-    };
-  }, []);
-  const logout = useCallback(async () => {
-    await auth.logout('alumni');
-    setS({ status: 'out' });
-  }, []);
-  return { session: s, logout };
-}
-
-/** Shown on members-only pages when nobody is logged in. */
-function MembersOnly({ what }: { what: string }) {
-  return (
-    <div className="card navy" style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', padding: 'clamp(24px,4vw,40px)' }}>
-      <div style={{ maxWidth: 620 }}>
-        <span className="eyebrow light">
-          <ShieldCheck size={14} /> Alumni only
-        </span>
-        <h3 style={{ marginTop: 10, fontSize: 'clamp(1.3rem,2.4vw,1.7rem)' }}>Log in to see {what}.</h3>
-        <p style={{ marginTop: 8 }}>The {what} are visible only to alumni approved by the school, to keep everyone&apos;s details private.</p>
-      </div>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        <Link to="/alumni/login" className="btn gold">
-          <LogIn /> Log in
-        </Link>
-        <Link to="/alumni/register" className="btn ghost-light">
-          Register
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function SignedInBar({ me, onLogout }: { me: Me; onLogout: () => void }) {
-  return (
-    <div className="alert info" style={{ marginBottom: 24, justifyContent: 'space-between', flexWrap: 'wrap' }}>
-      <span>
-        <BadgeCheck /> Logged in as <strong>{me.name}</strong>
-        {me.batchYear ? ` · Batch ${me.batchYear}` : ''}
-      </span>
-      <button type="button" className="btn ghost sm" onClick={onLogout}>
-        <LogOut /> Log out
-      </button>
-    </div>
-  );
-}
 
 // ---------- Overview ----------
 
@@ -193,17 +117,8 @@ function Overview() {
               </div>
             </div>
             <div className="grid grid-3">
-              {stories.slice(0, 6).map((s, i) => (
-                <article key={s.id} className="card hover" data-reveal style={{ ['--d' as string]: `${i * 60}ms` }}>
-                  {s.image && <img src={s.image} alt="" style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover', borderRadius: 12, marginBottom: 14 }} />}
-                  <h3 style={{ fontSize: '1.1rem' }}>{s.title}</h3>
-                  {s.alumni?.name && (
-                    <p className="muted" style={{ marginTop: 6 }}>
-                      {s.alumni.name}
-                      {s.alumni.batchYear ? ` · Batch ${s.alumni.batchYear}` : ''}
-                    </p>
-                  )}
-                </article>
+              {stories.slice(0, 6).map((s) => (
+                <StoryCard key={s.id} story={s} />
               ))}
             </div>
           </section>
@@ -217,6 +132,9 @@ function Overview() {
             <p className="lead" style={{ marginTop: 22 }}>
               Our motto — <span className="deva" lang="sa">{SCHOOL.mottoSanskrit}</span>, knowledge is the supreme goal — does not end at the school gate.
             </p>
+            <Link to="/alumni/give-back" className="btn red" style={{ marginTop: 24 }}>
+              Offer your help <Arrow />
+            </Link>
           </div>
           <div className="grid grid-2" data-reveal style={{ ['--d' as string]: '120ms' }}>
             {[
@@ -293,6 +211,9 @@ function Login() {
               <Link to="/alumni/events" className="btn ghost">
                 Alumni events
               </Link>
+              <Link to="/alumni/profile" className="btn ghost">
+                My profile
+              </Link>
               <button type="button" className="btn ghost" onClick={logout}>
                 <LogOut /> Log out
               </button>
@@ -323,6 +244,9 @@ function Login() {
               <Link to="/alumni/register" className="text-link">
                 New here? Register <Arrow />
               </Link>
+              <a className="text-link" href={`${PORTAL_URL}forgot-password?type=alumni`}>
+                Forgot password?
+              </a>
             </div>
           </form>
         )}
@@ -347,6 +271,15 @@ function Login() {
 }
 
 // ---------- Directory (alumni only) ----------
+
+/** Photos are private files, so the address is asked for when a profile is opened. */
+function MemberPhoto({ member, i }: { member: DirectoryEntry; i: number }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    if (member.hasPhoto) alumniApi.memberPhoto(member.id).then((r) => setUrl(r.url)).catch(() => undefined);
+  }, [member]);
+  return url ? <img src={url} alt="" className="al-photo sm" /> : <Avatar name={member.name} i={i} />;
+}
 
 function Directory() {
   const { session, logout } = useAlumniSession();
@@ -468,7 +401,7 @@ function Directory() {
         {picked && (
           <div style={{ padding: 'clamp(24px,4vw,36px)' }}>
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', paddingRight: 40 }}>
-              <Avatar name={picked.name} i={rows.indexOf(picked)} />
+              <MemberPhoto key={picked.id} member={picked} i={rows.indexOf(picked)} />
               <div>
                 <span className="eyebrow">
                   <BadgeCheck size={14} /> Approved alumni
@@ -503,6 +436,11 @@ function Directory() {
               {picked.linkedin && (
                 <a className="btn sm" href={picked.linkedin} target="_blank" rel="noopener noreferrer">
                   <LinkedinIcon /> LinkedIn
+                </a>
+              )}
+              {picked.phone && (
+                <a className="btn ghost sm" href={`tel:${picked.phone.replace(/\s/g, '')}`}>
+                  <Phone /> {picked.phone}
                 </a>
               )}
               {picked.email && (
@@ -558,7 +496,8 @@ function Register() {
     if (!f.name.trim()) err.name = 'Please enter your full name';
     if (!/^\S+@\S+\.\S+$/.test(f.email)) err.email = 'Please enter a valid email';
     if (f.phone.trim() && !/^[\d\s+-]{10,16}$/.test(f.phone.trim())) err.phone = 'Please enter a valid phone number';
-    if (f.password.length < 8) err.password = 'Use at least 8 characters';
+    const weak = passwordProblem(f.password);
+    if (weak) err.password = weak;
     if (f.confirm !== f.password) err.confirm = 'The passwords do not match';
     if (!f.batchYear) err.batchYear = 'Please choose the year you left';
     if (f.linkedin && !/^https?:\/\//i.test(f.linkedin.trim())) err.linkedin = 'Please paste the full link, starting with https://';
@@ -762,7 +701,7 @@ function Register() {
           <div className="form-grid" style={{ marginTop: 20 }}>
             {field('email', 'Email', { required: true, type: 'email', autoComplete: 'email' })}
             {field('phone', 'Mobile', { type: 'tel', autoComplete: 'tel' })}
-            {field('password', 'Password', { required: true, type: 'password', autoComplete: 'new-password', placeholder: 'At least 8 characters' })}
+            {field('password', 'Password', { required: true, type: 'password', autoComplete: 'new-password', placeholder: PASSWORD_HINT })}
             {field('confirm', 'Repeat password', { required: true, type: 'password', autoComplete: 'new-password' })}
             <div className="field full" style={{ gap: 12 }}>
               <label className="toggle">
@@ -951,6 +890,9 @@ const PAGES: Record<string, () => ReactElement> = {
   '/alumni': Overview,
   '/alumni/directory': Directory,
   '/alumni/events': Events,
+  '/alumni/news': AlumniNews,
+  '/alumni/give-back': GiveBack,
+  '/alumni/profile': MyProfile,
   '/alumni/register': Register,
   '/alumni/login': Login,
 };

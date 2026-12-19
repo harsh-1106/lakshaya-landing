@@ -3,7 +3,8 @@ import { CircleAlert, Check, Send } from 'lucide-react';
 import { Link } from '../router';
 import { NAV, SCHOOL } from '../data/content';
 import { subscribeNewsletter } from '../api';
-import { FacebookIcon, YoutubeIcon } from './SocialIcons';
+import { SocialLinks } from './SocialIcons';
+import { useFooterLinks } from '../siteInfo';
 import { RESULTS_URL, ADMIN_URL } from '../portal';
 
 function Newsletter() {
@@ -60,6 +61,7 @@ function Newsletter() {
 
 export function Footer() {
   const explore = NAV.filter((g) => g.label !== 'Contact');
+  const extra = useFooterLinks();
   return (
     <footer className="footer">
       <div className="footer-bar" />
@@ -82,12 +84,7 @@ export function Footer() {
             <a href={`mailto:${SCHOOL.email}`}>{SCHOOL.email}</a>
           </p>
           <div className="socials">
-            <a href={SCHOOL.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-              <FacebookIcon />
-            </a>
-            <a href={SCHOOL.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-              <YoutubeIcon />
-            </a>
+            <SocialLinks />
           </div>
         </div>
         <div>
@@ -141,6 +138,13 @@ export function Footer() {
             <li>
               <Link to="/contact">Contact &amp; map</Link>
             </li>
+            {extra.map((l) => (
+              <li key={l.label}>
+                <Link to={l.url!} {...(l.openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <Newsletter />

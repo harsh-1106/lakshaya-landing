@@ -36,7 +36,7 @@ export function QuickFloatingDock() {
     };
   }, [open]);
 
-  const whatsapp = `https://wa.me/${SCHOOL.phones[0].replace(/\D/g, '')}?text=${encodeURIComponent(
+  const whatsapp = `https://wa.me/${(SCHOOL.whatsapp || SCHOOL.phones[0]).replace(/\D/g, '')}?text=${encodeURIComponent(
     `Hello Lakshaya, I would like to know more about admissions for ${SCHOOL.admissionsYear}.`,
   )}`;
 

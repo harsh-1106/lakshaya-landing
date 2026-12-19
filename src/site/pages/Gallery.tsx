@@ -7,7 +7,7 @@ import { Link } from '../router';
 import { SECTIONS, SCHOOL } from '../data/content';
 import { ALBUMS } from '../data/generated';
 import { YoutubeIcon } from '../components/SocialIcons';
-import { LiveAlbums } from '../components/AlbumViewer';
+import { LiveAlbums, LiveVideos } from '../components/AlbumViewer';
 
 const SIBLINGS = SECTIONS.find((g) => g.label === 'Gallery')!.items!;
 // Newest albums first (album ids increase over time on the original site).
@@ -24,6 +24,7 @@ export function GalleryPage() {
   return (
     <PageShell group="Gallery" title="Image Gallery" lead={`${ALBUMS.length} albums · ${total} photos from life at Lakshaya.`} siblings={SIBLINGS} path="/gallery">
       <LiveAlbums />
+      <LiveVideos />
       <div className="toolbar">
         <div className="search">
           <Search aria-hidden="true" />

@@ -11,6 +11,7 @@ const SIBLINGS = SECTIONS.find((g) => g.label === 'Lakshaya')!.items!;
 
 function Overview() {
   return (
+    <>
     <div className="split" style={{ alignItems: 'start' }}>
       <div className="prose" data-reveal>
         <span className="eyebrow">About Lakshaya School</span>
@@ -48,6 +49,23 @@ function Overview() {
         </div>
       </div>
     </div>
+    {(SCHOOL.vision || SCHOOL.mission) && (
+      <div className="grid grid-2" style={{ marginTop: 'clamp(48px,6vw,80px)' }}>
+        {[
+          ['Our vision', SCHOOL.vision],
+          ['Our mission', SCHOOL.mission],
+        ].map(
+          ([title, text], n) =>
+            text && (
+              <section key={title} className={`card${n === 0 ? ' navy' : ''}`} style={{ padding: 'clamp(24px,4vw,44px)' }}>
+                <h2 style={{ fontSize: '1.6rem' }}>{title}</h2>
+                <p style={{ marginTop: 14, whiteSpace: 'pre-line' }}>{text}</p>
+              </section>
+            ),
+        )}
+      </div>
+    )}
+    </>
   );
 }
 
