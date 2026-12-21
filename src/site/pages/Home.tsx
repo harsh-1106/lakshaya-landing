@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpenCheck, CalendarCheck, ChevronDown, Compass, MapPin, Pause, PenLine, Phone, Play, Trophy } from 'lucide-react';
 import { Link } from '../router';
 import { FOCUS, NEWS, PROGRAMS, SCHOOL } from '../data/content';
@@ -103,57 +103,156 @@ function Hero({ cms }: { cms: Slide[] | undefined }) {
   }, [i, paused, hold, slides.length]);
 
   const s = slides[Math.min(i, slides.length - 1)];
+  const next = slides[(i + 1) % slides.length];
   useHeroTint(s.src);
+
+  // Depth on desktop: layers of the arch stage drift with the pointer (--mx / --my run from -0.5 to 0.5).
+  const ref = useRef<HTMLElement>(null);
+  const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== 'mouse' || reduced()) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    el.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+
   return (
-    <section className={`hx-hero${paused || hold ? ' is-paused' : ''}`} aria-roledescription="carousel" aria-label="Welcome to Lakshaya">
+    <section ref={ref} onPointerMove={onPointerMove} className={`hx-hero hz-hero${paused || hold ? ' is-paused' : ''}`} aria-roledescription="carousel" aria-label="Welcome to Lakshaya">
+      {/* Ambient backdrop: the current photo, blurred into a glow, under light blobs and a dot grid */}
       <div className="hx-hero-media" data-parallax="-0.25" aria-hidden="true">
         {slides.map((x, n) => (
           <img key={x.src} src={x.src} alt="" className={n === i ? 'on' : ''} fetchPriority={n === 0 ? 'high' : 'low'} loading={n === 0 ? 'eager' : 'lazy'} />
         ))}
       </div>
-      <div className="hx-hero-shade" aria-hidden="true" />
+      <div className="hz-veil" aria-hidden="true" />
+      <div className="hz-aurora" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="hz-grid-dots" aria-hidden="true" />
       <div className="hx-hero-grain" aria-hidden="true" />
 
-      <div className="wrap hx-hero-inner" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
-        <div className="hx-hero-copy" key={i} aria-live="polite">
-          {s.kicker && <span className="hx-hero-kicker">{s.kicker}</span>}
-          <h1>
-            <span className="hx-line">
-              <span>{s.line1}</span>
-            </span>
-            {s.line2 && (
-              <span className="hx-line gold">
-                <span>{s.line2}</span>
+      <div className="wrap hx-hero-inner hz-layout" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+        <div className="hz-copy">
+          <div className="hx-hero-copy" key={i} aria-live="polite">
+            {s.kicker && (
+              <span className="hz-pill">
+                <i aria-hidden="true" />
+                {s.kicker}
               </span>
             )}
-          </h1>
-        </div>
-        <p className="hx-hero-lead">A CBSE school in Ahmedabad from Nursery to Grade 11 — small classes, a green two-acre campus and teachers who know every child.</p>
-        <div className="hx-hero-actions">
-          <Link to="/admissions/inquiry" className="hx-btn gold">
-            Apply for admission <ArrowRight />
-          </Link>
-          {s.link ? (
-            /^https?:\/\//.test(s.link) ? (
-              <a href={s.link} className="hx-btn glass" target="_blank" rel="noopener noreferrer">
-                Find out more <ArrowUpRight />
-              </a>
-            ) : (
-              <Link to={s.link} className="hx-btn glass">
-                Find out more <ArrowRight />
-              </Link>
-            )
-          ) : (
-            <Link to="/admissions/visit" className="hx-btn glass">
-              <CalendarCheck /> Book a campus visit
+            <h1>
+              <span className="hx-line">
+                <span>{s.line1}</span>
+              </span>
+              {s.line2 && (
+                <span className="hx-line gold">
+                  <span>
+                    {s.line2}
+                    <svg className="hz-swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M4 17 C 70 5, 150 3, 205 11 S 282 21, 296 7" />
+                    </svg>
+                  </span>
+                </span>
+              )}
+            </h1>
+          </div>
+          <p className="hx-hero-lead">A CBSE school in Ahmedabad from Nursery to Grade 11 — small classes, a green two-acre campus and teachers who know every child.</p>
+          <div className="hx-hero-actions">
+            <Link to="/admissions/inquiry" className="hx-btn gold">
+              Apply for admission <ArrowRight />
             </Link>
-          )}
-          <button type="button" className="hx-play" onClick={openVideo}>
-            <span>
-              <Play size={16} fill="currentColor" />
+            {s.link ? (
+              /^https?:\/\//.test(s.link) ? (
+                <a href={s.link} className="hx-btn glass" target="_blank" rel="noopener noreferrer">
+                  Find out more <ArrowUpRight />
+                </a>
+              ) : (
+                <Link to={s.link} className="hx-btn glass">
+                  Find out more <ArrowRight />
+                </Link>
+              )
+            ) : (
+              <Link to="/admissions/visit" className="hx-btn glass">
+                <CalendarCheck /> Book a campus visit
+              </Link>
+            )}
+            <button type="button" className="hx-play" onClick={openVideo}>
+              <span>
+                <Play size={16} fill="currentColor" />
+              </span>
+              Watch our film
+            </button>
+          </div>
+          <ul className="hz-facts">
+            <li>
+              <b>1:15</b>
+              <span>One teacher for every fifteen children</span>
+            </li>
+            <li>
+              <b>2 acres</b>
+              <span>Green, safe and sunlit campus</span>
+            </li>
+            <li>
+              <b>Nursery–11</b>
+              <span>CBSE · Science &amp; Commerce</span>
+            </li>
+          </ul>
+        </div>
+
+        {/* Arch stage: the slideshow framed like a school archway, with the motto seal and floating cards */}
+        <div className="hz-stage">
+          <div className="hz-arch-outline" aria-hidden="true" />
+          <div className="hz-arch" aria-hidden="true">
+            {slides.map((x, n) => (
+              <img key={x.src} src={x.src} alt="" className={n === i ? 'on' : ''} loading={n === 0 ? 'eager' : 'lazy'} />
+            ))}
+            <span className="hz-arch-shine" />
+          </div>
+
+          <div className="hz-seal" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <defs>
+                <path id="hz-ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
+              </defs>
+              <text textLength="500" lengthAdjust="spacing">
+                <textPath href="#hz-ring">{`${SCHOOL.mottoTransliteration} · ${SCHOOL.mottoEnglish} · `.toUpperCase()}</textPath>
+              </text>
+            </svg>
+            <img src="/brand/crest.png" alt="" />
+          </div>
+
+          <div className="hz-card hz-award">
+            <span className="hz-card-icon" aria-hidden="true">
+              <Trophy size={18} />
             </span>
-            Watch our film
-          </button>
+            <div>
+              <small>Award winning</small>
+              <strong>{SCHOOL.award}</strong>
+            </div>
+          </div>
+
+          {slides.length > 1 && (
+            <button type="button" className="hz-card hz-next" onClick={() => setI((i + 1) % slides.length)} aria-label={`Next slide: ${next.line1} ${next.line2}`}>
+              <img src={next.src} alt="" />
+              <span>
+                <small>Up next</small>
+                <strong>{next.line1}</strong>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
+
+          <svg className="hz-spark s1" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" />
+          </svg>
+          <svg className="hz-spark s2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" />
+          </svg>
+          <svg className="hz-spark s3" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" />
+          </svg>
         </div>
       </div>
 
