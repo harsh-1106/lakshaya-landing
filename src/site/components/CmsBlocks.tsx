@@ -187,7 +187,7 @@ function ApplyForm({ job, onDone }: { job: Job; onDone: () => void }) {
   if (done)
     return (
       <div style={{ padding: 'clamp(24px,4vw,36px)', textAlign: 'center' }}>
-        <span className="icon-badge" style={{ background: '#eaf5ee', color: '#1d5e36' }}>
+        <span className="icon-badge" style={{ background: 'rgba(232, 217, 139, 0.35)', color: 'var(--navy)' }}>
           <CircleCheck />
         </span>
         <h3 style={{ marginTop: 12 }}>Application sent</h3>

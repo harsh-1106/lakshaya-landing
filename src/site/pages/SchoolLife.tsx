@@ -11,9 +11,9 @@ import { PostCard } from '../components/CmsBlocks';
 
 export const CATEGORY: Record<EventCategory, { label: string; color: string }> = {
   event: { label: 'Events', color: '#1e4fa1' },
-  holiday: { label: 'Holidays', color: '#c9a227' },
+  holiday: { label: 'Holidays', color: '#e8d98b' },
   exam: { label: 'Exams', color: '#d7271e' },
-  ptm: { label: 'Parent meetings', color: '#15803d' },
+  ptm: { label: 'Parent meetings', color: '#0b2c6b' },
 };
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

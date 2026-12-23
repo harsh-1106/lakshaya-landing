@@ -74,9 +74,9 @@ export function AdmissionsPage() {
               <tbody>
                 {PROGRAMS.map((p) => (
                   <tr key={p.name}>
-                    <td style={{ fontWeight: 700, color: 'var(--navy)' }}>{p.name}</td>
-                    <td>{p.grade}</td>
-                    <td>
+                    <td data-label="Programme" style={{ fontWeight: 700, color: 'var(--navy)' }}>{p.name}</td>
+                    <td data-label="Grades">{p.grade}</td>
+                    <td data-label="Age eligibility">
                       <span className="chip red">{p.age}</span>
                     </td>
                   </tr>

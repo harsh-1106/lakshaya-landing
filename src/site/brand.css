@@ -1,0 +1,357 @@
+/* =====================================================================
+   Brand Guidelines layer (loaded after the theme files).
+   Palette: Shield Navy #0B2C6B, Crest Red #D7271E, Laurel Gold #E8D98B,
+   Royal Blue #1E4FA1; neutrals Parchment #FAF8F3, White, Deep Charcoal #4A4A4A.
+   Type: Montserrat for headings and display text only, Inter for everything else.
+   ===================================================================== */
+
+.lis {
+  /* Laurel Gold is one flat tone: no home-made gold gradients. */
+  --px-gold-grad: linear-gradient(#e8d98b, #e8d98b);
+  --hx-gold-grad: linear-gradient(#e8d98b, #e8d98b);
+}
+
+/* ---------- Logo over photos needs a clean overlay ---------- */
+.lis .header.is-tinted,
+.lis .header.is-tinted.is-overlay {
+  --hdr-tint: 11, 44, 107;
+}
+
+.lis .header.is-tinted.is-overlay {
+  background-color: rgba(11, 44, 107, 0.78);
+  backdrop-filter: saturate(1.1) blur(14px);
+  -webkit-backdrop-filter: saturate(1.1) blur(14px);
+}
+
+/* ---------- Headings in the guidelines' style: red label, navy title, short red rule ---------- */
+.lis .brand-intro,
+.lis .brand-values {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+
+.lis :is(.brand-intro, .brand-values) .eyebrow {
+  color: var(--red);
+}
+
+.lis :is(.brand-intro, .brand-values) h2 {
+  margin-top: 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  color: var(--navy);
+}
+
+.lis :is(.brand-intro, .brand-values) h2::after {
+  content: '';
+  display: block;
+  width: 96px;
+  height: 4px;
+  margin-top: 16px;
+  background: var(--red);
+}
+
+.lis .brand-intro .lead {
+  max-width: 68ch;
+  margin-top: 24px;
+  color: var(--charcoal);
+}
+
+/* ---------- Vision (navy, gold title) and Mission (red, white title) ---------- */
+.lis .brand-vm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin-top: clamp(32px, 4vw, 48px);
+}
+
+.lis .brand-vm-card {
+  padding: clamp(24px, 3.6vw, 40px);
+  border-radius: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.lis .brand-vm-card.navy {
+  background: var(--navy);
+}
+
+.lis .brand-vm-card.red {
+  background: var(--red);
+}
+
+.lis .brand-vm-card h3 {
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lis .brand-vm-card.navy h3 {
+  color: var(--gold);
+}
+
+.lis .brand-vm-card.red h3 {
+  color: #fff;
+}
+
+.lis .brand-vm-card p {
+  margin-top: 14px;
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+/* ---------- Core values: five navy cards, gold titles ---------- */
+.lis .brand-values-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: clamp(28px, 3.6vw, 44px);
+}
+
+.lis .brand-values-grid article {
+  padding: 24px 20px 28px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.lis .brand-values-grid h3 {
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--gold);
+}
+
+.lis .brand-values-grid p {
+  margin-top: 14px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 1024px) {
+  .lis .brand-values-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .lis .brand-vm,
+  .lis .brand-values-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 480px) and (max-width: 720px) {
+  .lis .brand-values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Montserrat has no italic loaded: emphasised words in headings stay upright and take colour instead. */
+.lis :is(h1, h2, h3, h4) em {
+  font-style: normal;
+}
+
+/* ---------- Backgrounds follow the theme ----------
+   Parchment is the page surface, White is for cards and alternate bands, Shield Navy for dark bands.
+   Everything that sits behind or over a photo uses the same navy, never black or another blue. */
+.lis {
+  background: var(--parchment);
+}
+
+.lis main {
+  background: var(--parchment);
+}
+
+/* Photo viewer: navy stage and controls instead of black */
+.lis .lis-photo-modal-img-wrap {
+  background: var(--navy);
+}
+
+.lis :is(.lis-photo-modal-close, .lis-modal-nav-btn) {
+  background: rgba(11, 44, 107, 0.75);
+}
+
+.lis :is(.lis-photo-modal-close, .lis-modal-nav-btn):hover {
+  background: var(--navy);
+}
+
+/* While a photo loads, its box shows the page colour, not grey */
+.lis :where(.frame, figure, picture) {
+  background-color: var(--parchment);
+}
+
+/* ---------- Home hero: Shield Navy board ---------- */
+.lis .hz-hero .hx-hero-grain {
+  display: none;
+}
+
+/* =====================================================================
+   Layout by the guidelines' colour rule
+   Navy = general school news & admissions · Red = achievements & events ·
+   Parchment / White = everyday content, quotes, parent messages.
+   Each band uses at most two brand colours (plus white).
+   ===================================================================== */
+
+/* ---------- Page header: navy band with a red stripe, as on every page of the guidelines ---------- */
+.lis .header,
+.lis .header.scrolled,
+.lis .header.is-tinted,
+.lis .header.is-tinted.is-overlay {
+  border-bottom: 4px solid var(--red);
+}
+
+.lis .header::after {
+  display: none;
+}
+
+.lis .header.is-tinted .brand-text span,
+.lis .header .brand-text span {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* menu pill: white glass instead of gold, so the header is navy + red only */
+.lis .header.is-tinted .nav-glow {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.lis .header.is-tinted .nav-trigger.active::before,
+.lis .header .nav-trigger.active::before {
+  background: var(--red);
+}
+
+.lis .header.is-tinted .nav-item:hover .nav-trigger,
+.lis .header.is-tinted .nav-item.open .nav-trigger {
+  color: #fff;
+}
+
+.lis .header .header-cta,
+.lis .header.is-tinted .header-cta {
+  background: var(--red);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(215, 39, 30, 0.9);
+}
+
+.lis .header .header-cta:hover {
+  box-shadow: 0 12px 24px -10px rgba(215, 39, 30, 1);
+}
+
+.lis .header.is-tinted .burger {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Section headings: label, title, short rule ---------- */
+.lis .hx-head h2::after {
+  content: '';
+  display: block;
+  width: 96px;
+  height: 4px;
+  margin-top: 18px;
+  background: var(--red);
+}
+
+.lis .hx-head.center h2::after {
+  margin-inline: auto;
+}
+
+.lis .hx-kicker {
+  color: var(--red);
+}
+
+/* ---------- One page surface, like the guidelines' pages ----------
+   Every home section sits on Parchment. Navy is kept for the header band, the hero and the footer;
+   inside the page, navy and red appear only as cards (as the Vision / Mission and value cards do). */
+.lis .hx-home > section:not(.hz-hero) {
+  background: var(--parchment);
+  color: var(--charcoal);
+}
+
+/* Numbers and the visit invitation: rounded navy cards inside the page instead of full-width bands */
+.lis .hx-home > section.hx-numbers,
+.lis .hx-home > section.hx-visit {
+  width: min(1320px, calc(100% - 2 * var(--gutter)));
+  margin: clamp(24px, 4vw, 56px) auto;
+  border-radius: 18px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.lis .hx-home > section.hx-visit {
+  margin-bottom: clamp(56px, 7vw, 96px);
+}
+
+/* reversed inside the navy cards: gold label, white title, gold rule */
+.lis :is(.hx-numbers, .hx-visit) .hx-kicker {
+  color: var(--gold);
+}
+
+.lis .hx-numbers .hx-head h2 {
+  color: #fff;
+}
+
+.lis .hx-numbers .hx-head h2 em,
+.lis .hx-visit h2 em {
+  color: var(--gold);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  font-style: normal;
+  font-weight: inherit;
+}
+
+.lis .hx-numbers .hx-head h2::after {
+  background: var(--gold);
+}
+
+/* Achievements: red cards (the guidelines' colour for achievements) */
+.lis .hx-awards .hx-kicker.light {
+  color: var(--red);
+}
+
+.lis .hx-awards .hx-link.light {
+  color: var(--navy);
+}
+
+.lis .hx-award {
+  background: var(--red);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 10px 24px -16px rgba(215, 39, 30, 0.8);
+}
+
+.lis .hx-award small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.lis .hx-award svg {
+  color: var(--navy);
+  background: var(--gold);
+}
+
+/* Events: photo on top, red text panel (the guidelines' colour for events) */
+.lis .hx-event-body {
+  background: var(--red);
+}
+
+.lis .hx-event-body h3 {
+  color: #fff;
+}
+
+.lis .hx-event-body > span {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- Home hero: navy + gold only ---------- */
+.lis .hc-d.heart {
+  stroke: var(--chalk);
+}
+
+.lis .hc-note::before {
+  background: var(--navy);
+}
+
+/* the gaps around the navy cards show the page surface */
+.lis .hx-home {
+  background: var(--parchment);
+}

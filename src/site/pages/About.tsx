@@ -5,7 +5,7 @@ import { PageShell } from '../components/PageShell';
 import { PhotoImg } from '../components/media';
 import { Link } from '../router';
 import { Arrow } from '../components/ui';
-import { BELIEFS, SECTIONS, SCHOOL } from '../data/content';
+import { BELIEFS, CORE_VALUES, SECTIONS, SCHOOL, WHO_WE_ARE } from '../data/content';
 
 const SIBLINGS = SECTIONS.find((g) => g.label === 'Lakshaya')!.items!;
 
@@ -49,22 +49,39 @@ function Overview() {
         </div>
       </div>
     </div>
+    <section className="brand-intro" data-reveal>
+      <span className="eyebrow">Overview</span>
+      <h2>Who we are</h2>
+      <p className="lead">{WHO_WE_ARE}</p>
+    </section>
     {(SCHOOL.vision || SCHOOL.mission) && (
-      <div className="grid grid-2" style={{ marginTop: 'clamp(48px,6vw,80px)' }}>
+      <div className="brand-vm">
         {[
-          ['Our vision', SCHOOL.vision],
-          ['Our mission', SCHOOL.mission],
+          ['Vision', SCHOOL.vision, 'navy'],
+          ['Mission', SCHOOL.mission, 'red'],
         ].map(
-          ([title, text], n) =>
+          ([title, text, tone]) =>
             text && (
-              <section key={title} className={`card${n === 0 ? ' navy' : ''}`} style={{ padding: 'clamp(24px,4vw,44px)' }}>
-                <h2 style={{ fontSize: '1.6rem' }}>{title}</h2>
-                <p style={{ marginTop: 14, whiteSpace: 'pre-line' }}>{text}</p>
+              <section key={title} className={`brand-vm-card ${tone}`} data-reveal>
+                <h3>{title}</h3>
+                <p style={{ whiteSpace: 'pre-line' }}>{text}</p>
               </section>
             ),
         )}
       </div>
     )}
+    <section className="brand-values" data-reveal>
+      <span className="eyebrow">Brand values</span>
+      <h2>Our core values</h2>
+      <div className="brand-values-grid">
+        {CORE_VALUES.map((v) => (
+          <article key={v.title}>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
     </>
   );
 }
@@ -134,12 +151,12 @@ function Motto() {
           {SCHOOL.mottoTransliteration}
         </p>
         <p className="display" style={{ fontSize: 'clamp(1.4rem,3vw,2rem)', fontWeight: 700, marginTop: 16 }}>
-          Knowledge is the Supreme Goal.
+          Knowledge is the Highest Goal.
         </p>
       </div>
       <div className="split" style={{ alignItems: 'start' }}>
         <div className="prose" data-reveal>
-          <p className="lead">The School’s motto is a Sanskrit phrase meaning “Knowledge is the Supreme Goal.”</p>
+          <p className="lead">The School’s motto is a Sanskrit phrase meaning “Knowledge is the Highest Goal.”</p>
           <p>
             The motto signifies the school’s quest to be an institution where knowledge is revered. Knowledge empowers, liberates and awakes us. Knowledge
             forms the basis for all imagination, realization and action that helps us to progress and move forward.

@@ -192,7 +192,7 @@ export function VisitPage() {
     return (
       <PageShell group="Admissions" title="Book a Campus Visit" path="/admissions/visit" noCta lead="See you soon at Lakshaya.">
         <div className="empty visit-done" style={{ maxWidth: 760, margin: '0 auto' }}>
-          <span className="icon-badge" style={{ background: '#eaf5ee', color: '#1d5e36' }}>
+          <span className="icon-badge" style={{ background: 'rgba(232, 217, 139, 0.35)', color: 'var(--navy)' }}>
             <CalendarCheck />
           </span>
           <h2>{pending ? 'Request received!' : 'Your visit is booked!'}</h2>

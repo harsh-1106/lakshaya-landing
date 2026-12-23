@@ -2,7 +2,7 @@
 
 /* ---------------- Top Announcement Bar ---------------- */
 .lis .lis-topbar {
-  background: linear-gradient(90deg, #07152b 0%, #0b2c6b 60%, #1a3c7e 100%);
+  background: linear-gradient(90deg, #0b2c6b 0%, #0b2c6b 60%, #1e4fa1 100%);
   color: #ffffff;
   font-size: 0.78rem;
   border-bottom: 2px solid var(--red);
@@ -205,7 +205,7 @@
 
 /* ---------------- Hero Interactive Card (Right Column) ---------------- */
 .lis .lis-hero-interactive-card {
-  background: linear-gradient(165deg, rgba(13, 41, 94, 0.94) 0%, rgba(7, 23, 56, 0.96) 100%);
+  background: linear-gradient(165deg, rgba(11, 44, 107, 0.94) 0%, rgba(11, 44, 107, 0.96) 100%);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--r-xl);
   box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -567,7 +567,7 @@
 .lis .lis-tour-card-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(7, 29, 73, 0.4);
+  background: rgba(11, 44, 107, 0.4);
   display: grid;
   place-items: center;
   opacity: 0;
@@ -595,7 +595,7 @@
   position: absolute;
   top: 12px;
   left: 12px;
-  background: rgba(7, 29, 73, 0.92);
+  background: rgba(11, 44, 107, 0.92);
   color: #ffffff;
   font-size: 0.68rem;
   font-weight: 700;
@@ -695,7 +695,7 @@
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(7, 21, 43, 0.88);
+  background: rgba(11, 44, 107, 0.88);
   backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
@@ -915,7 +915,7 @@
 
 .lis .lis-wing-pill.gold {
   background: rgba(232, 217, 139, 0.35);
-  border-color: rgba(138, 116, 36, 0.3);
+  border-color: rgba(215, 39, 30, 0.3);
   color: var(--gold-ink);
 }
 
@@ -1058,7 +1058,7 @@
   left: 16px;
   right: 16px;
   z-index: 2;
-  background: rgba(7, 29, 73, 0.94);
+  background: rgba(11, 44, 107, 0.94);
   color: #ffffff;
   padding: 12px 16px;
   border-radius: 12px;
@@ -1082,7 +1082,7 @@
 /* ---------------- Developmental Pentagon Spotlight ---------------- */
 .lis .lis-pentagon-section {
   padding-block: clamp(56px, 8vw, 100px);
-  background: linear-gradient(180deg, #ffffff 0%, #fbf9f6 50%, #ffffff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #faf8f3 50%, #ffffff 100%);
   position: relative;
 }
 
@@ -1283,7 +1283,7 @@
 }
 
 .lis .lis-stage-bullets-box {
-  background: var(--parchment, #fbf8f4);
+  background: var(--parchment, #faf8f3);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 16px 20px;
@@ -1401,7 +1401,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(7, 29, 73, 0.05) 0%, rgba(7, 29, 73, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(11, 44, 107, 0.05) 0%, rgba(11, 44, 107, 0.72) 100%);
   pointer-events: none;
 }
 
@@ -1410,7 +1410,7 @@
   top: 16px;
   right: 16px;
   z-index: 2;
-  background: rgba(7, 29, 73, 0.92);
+  background: rgba(11, 44, 107, 0.92);
   color: #ffffff;
   padding: 6px 12px;
   border-radius: 999px;
@@ -1761,7 +1761,7 @@
   border-radius: 50%;
   background: #ffffff;
   color: var(--navy);
-  box-shadow: 0 4px 18px rgba(7, 29, 73, 0.22);
+  box-shadow: 0 4px 18px rgba(11, 44, 107, 0.22);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
@@ -2462,7 +2462,7 @@
   flex-direction: column;
   min-height: clamp(660px, calc(100svh - 150px), 900px);
   color: #ffffff;
-  background: #061430;
+  background: #0b2c6b;
   overflow: hidden;
 }
 
@@ -2501,9 +2501,9 @@
 
 .lis .lh-bg-shade {
   background:
-    linear-gradient(90deg, rgba(5, 17, 42, 0.94) 0%, rgba(5, 17, 42, 0.78) 38%, rgba(5, 17, 42, 0.35) 68%, rgba(5, 17, 42, 0.55) 100%),
-    linear-gradient(0deg, rgba(5, 17, 42, 0.92) 0%, rgba(5, 17, 42, 0) 32%),
-    linear-gradient(180deg, rgba(5, 17, 42, 0.5) 0%, rgba(5, 17, 42, 0) 22%);
+    linear-gradient(90deg, rgba(11, 44, 107, 0.94) 0%, rgba(11, 44, 107, 0.78) 38%, rgba(11, 44, 107, 0.35) 68%, rgba(11, 44, 107, 0.55) 100%),
+    linear-gradient(0deg, rgba(11, 44, 107, 0.92) 0%, rgba(11, 44, 107, 0) 32%),
+    linear-gradient(180deg, rgba(11, 44, 107, 0.5) 0%, rgba(11, 44, 107, 0) 22%);
 }
 
 .lis .lh-bg-grain {
@@ -2716,7 +2716,7 @@
 }
 
 .lis .lh-card-col .lis-hero-interactive-card {
-  background: rgba(8, 26, 62, 0.72);
+  background: rgba(11, 44, 107, 0.72);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
   border-radius: 24px;
@@ -2899,7 +2899,7 @@
 }
 
 .lis .lh-quick {
-  filter: drop-shadow(0 24px 40px rgba(7, 29, 73, 0.16));
+  filter: drop-shadow(0 24px 40px rgba(11, 44, 107, 0.16));
 }
 
 .lis .lh-quick-tile.primary {
@@ -2960,7 +2960,7 @@
 }
 
 .lis .lh-quick-tile:not(.primary):hover {
-  background: var(--parchment, #fbf8f4);
+  background: var(--parchment, #faf8f3);
 }
 
 .lis .lh-quick-tile:not(.primary):hover .lh-quick-icon {
@@ -3003,7 +3003,7 @@
   }
   .lis .lh-bg-shade {
     background:
-      linear-gradient(180deg, rgba(5, 17, 42, 0.55) 0%, rgba(5, 17, 42, 0.8) 45%, rgba(5, 17, 42, 0.96) 100%);
+      linear-gradient(180deg, rgba(11, 44, 107, 0.55) 0%, rgba(11, 44, 107, 0.8) 45%, rgba(11, 44, 107, 0.96) 100%);
   }
   .lis .lh-quick {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3015,7 +3015,7 @@
   .lis .lh-quick-tile:last-child {
     border-right: 0;
     border-radius: 16px;
-    box-shadow: 0 14px 30px -14px rgba(7, 29, 73, 0.28);
+    box-shadow: 0 14px 30px -14px rgba(11, 44, 107, 0.28);
   }
 }
 
@@ -3426,7 +3426,7 @@
   text-align: left;
   border-radius: 10px;
   border: 1px solid transparent;
-  background: var(--parchment, #faf7f2);
+  background: var(--parchment, #faf8f3);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
@@ -3564,7 +3564,7 @@
 }
 
 .lis .live-cal-upcoming button:hover {
-  background: var(--parchment, #faf7f2);
+  background: var(--parchment, #faf8f3);
 }
 
 .lis .live-cal-upcoming i {
@@ -3680,7 +3680,7 @@
   padding: 16px;
   border: 2px dashed var(--line-strong, #d9cfc0);
   border-radius: 14px;
-  background: var(--parchment, #faf7f2);
+  background: var(--parchment, #faf8f3);
   color: var(--navy);
   font-weight: 600;
   cursor: pointer;
@@ -3749,7 +3749,7 @@
   position: absolute;
   inset: auto 0 0 0;
   padding: 40px 14px 14px;
-  background: linear-gradient(180deg, transparent, rgba(5, 17, 42, 0.9));
+  background: linear-gradient(180deg, transparent, rgba(11, 44, 107, 0.9));
   color: #ffffff;
   display: grid;
   gap: 4px;
@@ -3769,7 +3769,7 @@
   z-index: 300;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #05112a;
+  background: #0b2c6b;
   color: #ffffff;
   animation: storyIn 0.25s ease both;
 }
@@ -3910,7 +3910,7 @@
   margin: 0;
   padding: 8px 14px;
   border-radius: 10px;
-  background: rgba(5, 17, 42, 0.7);
+  background: rgba(11, 44, 107, 0.7);
   font-size: 0.92rem;
   text-align: center;
 }
@@ -4068,7 +4068,7 @@
 }
 
 .lis .al-photo.ph {
-  background: #eef2f9;
+  background: var(--parchment);
   color: var(--navy);
 }
 

@@ -38,13 +38,17 @@ function NoticeBar() {
       <div className="wrap pl-notice-inner">
         <p>
           <span className="pl-notice-dot" aria-hidden="true" />
-          Admissions open for {SCHOOL.admissionsYear} · Nursery to Grade 11 (CBSE)
+          {/* On phones the bar shrinks to one line: the parts marked pl-notice-wide are dropped (responsive.css). */}
+          <span>
+            Admissions open<span className="pl-notice-wide"> for</span> {SCHOOL.admissionsYear}
+            <span className="pl-notice-wide"> · Nursery to Grade 11 (CBSE)</span>
+          </span>
           <Link to="/admissions/visit">
-            Book a campus visit <ArrowRight size={14} aria-hidden="true" />
+            Book a<span className="pl-notice-wide"> campus</span> visit <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </p>
-        <a href={tel(SCHOOL.phones[0])} className="pl-notice-phone">
-          <Phone size={14} aria-hidden="true" /> {SCHOOL.phones[0]}
+        <a href={tel(SCHOOL.phones[0])} className="pl-notice-phone" aria-label={`Call the school on ${SCHOOL.phones[0]}`}>
+          <Phone size={14} aria-hidden="true" /> <span className="pl-notice-num">{SCHOOL.phones[0]}</span>
         </a>
       </div>
     </div>
@@ -69,15 +73,52 @@ function useDropdown(path: string) {
   };
 }
 
+type Glow = { x: number; y: number; w: number; h: number };
+
+/**
+ * A pill that glides behind the menu item under the pointer (or the open one, or the current
+ * section). Measured against the header row, because the mega-menus position against it too.
+ */
+function useNavGlow(target: string | null) {
+  const navRef = useRef<HTMLElement>(null);
+  const [glow, setGlow] = useState<Glow | null>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => {
+      const row = nav.closest('.wrap');
+      const el = target ? nav.querySelector<HTMLElement>(`[data-nav="${target}"] .nav-trigger`) : null;
+      if (!row || !el) return setGlow(null);
+      const a = el.getBoundingClientRect();
+      const b = row.getBoundingClientRect();
+      setGlow({ x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [target]);
+  return { navRef, glow };
+}
+
 function DesktopNav({ path }: { path: string }) {
   const dd = useDropdown(path);
+  const [hover, setHover] = useState<string | null>(null);
+  const current = NAV.find((g) => isActive(g, path))?.label ?? null;
+  const { navRef, glow } = useNavGlow(hover ?? dd.open ?? current);
   return (
-    <nav className="nav" aria-label="Main">
+    <nav className="nav" aria-label="Main" ref={navRef} onMouseLeave={() => setHover(null)}>
+      <span
+        className={`nav-glow${glow ? ' on' : ''}`}
+        aria-hidden="true"
+        style={glow ? { transform: `translate(${glow.x}px, ${glow.y}px)`, width: glow.w, height: glow.h } : undefined}
+      />
       {NAV.map((g) => {
         const active = isActive(g, path);
+        const lit = (hover ?? dd.open ?? current) === g.label;
         if (!g.items) {
           return (
-            <div className="nav-item" key={g.label}>
+            <div className={`nav-item${lit ? ' lit' : ''}`} key={g.label} data-nav={g.label} onMouseEnter={() => setHover(g.label)} onFocus={() => setHover(g.label)}>
               <Link to={g.to} className={`nav-trigger${active ? ' active' : ''}`} aria-current={g.to === path ? 'page' : undefined}>
                 {g.label}
               </Link>
@@ -88,8 +129,13 @@ function DesktopNav({ path }: { path: string }) {
         return (
           <div
             key={g.label}
-            className={`nav-item${isOpen ? ' open' : ''}`}
-            onMouseEnter={() => dd.enter(g.label)}
+            data-nav={g.label}
+            className={`nav-item${isOpen ? ' open' : ''}${lit ? ' lit' : ''}`}
+            onMouseEnter={() => {
+              setHover(g.label);
+              dd.enter(g.label);
+            }}
+            onFocus={() => setHover(g.label)}
             onMouseLeave={dd.leave}
             onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && dd.setOpen(null)}
             onKeyDown={(e) => e.key === 'Escape' && dd.setOpen(null)}
@@ -283,7 +329,7 @@ export function Header() {
           <div className="pl-header-actions">
             <LoginMenu path={path} />
             <Link to="/admissions/inquiry" className="btn red sm header-cta">
-              Apply now
+              Apply now <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
           <button type="button" className="burger" onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer}>

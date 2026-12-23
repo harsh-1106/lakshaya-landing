@@ -209,7 +209,7 @@ export function HeroSlider() {
           <div className="lh-copy">
             <div className="lh-motto" lang="sa">
               <span className="lh-motto-deva">ज्ञानं परमं ध्येयम्</span>
-              <span className="lh-motto-en" lang="en">Knowledge is the supreme goal</span>
+              <span className="lh-motto-en" lang="en">Knowledge is the highest goal</span>
             </div>
 
             <div className="lis-stack" {...show.pauseProps}>

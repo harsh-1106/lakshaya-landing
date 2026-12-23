@@ -1,32 +1,32 @@
 /* =====================================================================
    Lakshaya — premium, photo-led theme. Loaded last, so it re-skins every page.
-   Navy + gold on white/ivory, Playfair Display headings, Manrope text,
+   Brand palette (Shield Navy, Crest Red, Laurel Gold, Royal Blue), Montserrat headings, Inter text,
    large photography, generous white space and quiet, standard motion
    (hover 150–200 ms, transitions ~300 ms, entrances ~600 ms ease-out).
    ===================================================================== */
 
 .lis {
   --navy: #0b2c6b;
-  --navy-deep: #071d49;
-  --navy-ink: #0a1f4a;
+  --navy-deep: #0b2c6b;
+  --navy-ink: #0b2c6b;
   --gold: #e8d98b;
-  --gold-deep: #b8901f;
-  --gold-soft: #f6efd6;
+  --gold-deep: #d7271e;
+  --gold-soft: #faf8f3;
   --ivory: #faf8f3;
-  --text: #3c4257;
-  --soft: #6b7186;
+  --text: #4a4a4a;
+  --soft: #6b6b6b;
   --line: rgba(11, 44, 107, 0.1);
   --line-strong: rgba(11, 44, 107, 0.18);
   --parchment: var(--ivory);
-  --display: 'Playfair Display', Georgia, serif;
-  --body: 'Manrope', system-ui, sans-serif;
+  --display: 'Montserrat', system-ui, sans-serif;
+  --body: 'Inter', system-ui, sans-serif;
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
   --r-xl: 22px;
-  --shadow-sm: 0 1px 2px rgba(7, 29, 73, 0.05), 0 2px 8px rgba(7, 29, 73, 0.04);
-  --shadow-md: 0 14px 34px -16px rgba(7, 29, 73, 0.28);
-  --shadow-lg: 0 30px 70px -30px rgba(7, 29, 73, 0.4);
+  --shadow-sm: 0 1px 2px rgba(11, 44, 107, 0.05), 0 2px 8px rgba(11, 44, 107, 0.04);
+  --shadow-md: 0 14px 34px -16px rgba(11, 44, 107, 0.28);
+  --shadow-lg: 0 30px 70px -30px rgba(11, 44, 107, 0.4);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease: var(--ease-standard);
@@ -44,22 +44,27 @@
 .lis h3,
 .lis h4 {
   font-family: var(--display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--navy-ink);
 }
 
 .lis h3,
 .lis h4 {
   font-family: var(--body);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.005em;
+}
+
+/* Brand type scale: H1 Montserrat Extra Bold, H2 Montserrat Bold, H3/H4 Inter. */
+.lis h1 {
+  font-weight: 800;
 }
 
 .lis h1 em,
 .lis h2 em {
-  font-style: italic;
-  font-weight: 500;
+  font-style: normal;
+  font-weight: inherit;
   color: var(--gold-deep);
 }
 
@@ -133,7 +138,7 @@
 }
 
 .lis .pm-btn.gold:hover {
-  background: #f1e5a6;
+  background: #e8d98b;
 }
 
 .lis .pm-btn.outline {
@@ -321,7 +326,7 @@
 }
 
 .lis .header.scrolled {
-  box-shadow: 0 10px 30px -20px rgba(7, 29, 73, 0.5);
+  box-shadow: 0 10px 30px -20px rgba(11, 44, 107, 0.5);
 }
 
 .lis .header .brand-text strong {
@@ -460,11 +465,6 @@
   }
 }
 
-@media (max-width: 640px) {
-  .lis .pl-notice-phone {
-    display: none;
-  }
-}
 
 /* ---------- Inner page heroes ---------- */
 .lis .page-hero {
@@ -474,7 +474,7 @@
 
 .lis .page-hero::before {
   background:
-    linear-gradient(115deg, rgba(7, 29, 73, 0.96) 0%, rgba(11, 44, 107, 0.86) 55%, rgba(11, 44, 107, 0.65) 100%),
+    linear-gradient(115deg, rgba(11, 44, 107, 0.96) 0%, rgba(11, 44, 107, 0.86) 55%, rgba(11, 44, 107, 0.65) 100%),
     url('/images/school_hero_students.jpg') center 35% / cover no-repeat;
 }
 
@@ -568,7 +568,7 @@
   font-family: var(--body);
   font-weight: 700;
   font-size: 0.95rem;
-  box-shadow: 0 12px 30px -10px rgba(7, 29, 73, 0.55);
+  box-shadow: 0 12px 30px -10px rgba(11, 44, 107, 0.55);
   cursor: pointer;
   transition:
     transform var(--t-short) var(--ease-standard),
@@ -787,8 +787,8 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, rgba(7, 29, 73, 0.88) 0%, rgba(7, 29, 73, 0.6) 45%, rgba(7, 29, 73, 0.12) 80%),
-    linear-gradient(0deg, rgba(7, 29, 73, 0.85) 0%, rgba(7, 29, 73, 0) 45%);
+    linear-gradient(90deg, rgba(11, 44, 107, 0.88) 0%, rgba(11, 44, 107, 0.6) 45%, rgba(11, 44, 107, 0.12) 80%),
+    linear-gradient(0deg, rgba(11, 44, 107, 0.85) 0%, rgba(11, 44, 107, 0) 45%);
 }
 
 .lis .pm-hero-inner {
@@ -874,7 +874,7 @@
 
 .lis .pm-facts {
   border-top: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(7, 29, 73, 0.55);
+  background: rgba(11, 44, 107, 0.55);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   animation: pm-up var(--t-long) var(--ease-decel) 700ms both;
@@ -1132,7 +1132,7 @@
   position: absolute;
   inset: auto 0 0 0;
   padding: 40px 18px 16px;
-  background: linear-gradient(0deg, rgba(7, 29, 73, 0.85), rgba(7, 29, 73, 0));
+  background: linear-gradient(0deg, rgba(11, 44, 107, 0.85), rgba(11, 44, 107, 0));
   color: #fff;
   font-weight: 700;
 }
@@ -1269,7 +1269,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(7, 29, 73, 0.94) 0%, rgba(7, 29, 73, 0.78) 55%, rgba(7, 29, 73, 0.45) 100%);
+  background: linear-gradient(90deg, rgba(11, 44, 107, 0.94) 0%, rgba(11, 44, 107, 0.78) 55%, rgba(11, 44, 107, 0.45) 100%);
 }
 
 .lis .pm-visit h2 {
@@ -1494,7 +1494,7 @@
   border: 0;
 }
 .lis .lis-5d-frame .lis-stage-media-gradient {
-  background: linear-gradient(180deg, rgba(7, 29, 73, 0.25) 0%, rgba(7, 29, 73, 0) 30%, rgba(7, 29, 73, 0.15) 50%, rgba(7, 29, 73, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(11, 44, 107, 0.25) 0%, rgba(11, 44, 107, 0) 30%, rgba(11, 44, 107, 0.15) 50%, rgba(11, 44, 107, 0.85) 100%);
 }
 .lis .lis-5d-frame .lis-stage-facility-chip {
   top: 14px;

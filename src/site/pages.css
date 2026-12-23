@@ -7,7 +7,7 @@
 
 .lis {
   --px-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --px-gold-grad: linear-gradient(135deg, #f6e7a6 0%, #e8d98b 35%, #c9a227 70%, #f3e19a 100%);
+  --px-gold-grad: linear-gradient(135deg, #e8d98b 0%, #e8d98b 35%, #e8d98b 70%, #e8d98b 100%);
 }
 
 /* =====================================================================
@@ -71,7 +71,7 @@
 .lis .header.is-tinted .header-cta {
   background: var(--px-gold-grad);
   border-color: transparent;
-  color: #0a1f4a;
+  color: #0b2c6b;
 }
 
 .lis .header.is-tinted .burger {
@@ -137,7 +137,7 @@
   border: 1px solid var(--line);
   border-top: 0;
   overflow: hidden;
-  box-shadow: 0 40px 80px -30px rgba(7, 29, 73, 0.45);
+  box-shadow: 0 40px 80px -30px rgba(11, 44, 107, 0.45);
   transform: translateY(14px);
 }
 
@@ -184,7 +184,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(0deg, rgba(6, 26, 68, 0.95) 0%, rgba(6, 26, 68, 0.4) 60%, rgba(6, 26, 68, 0.15) 100%);
+  background: linear-gradient(0deg, rgba(11, 44, 107, 0.95) 0%, rgba(11, 44, 107, 0.4) 60%, rgba(11, 44, 107, 0.15) 100%);
 }
 
 .lis .mx-feature-body small {
@@ -288,7 +288,7 @@
   padding: 0 !important;
   overflow: hidden;
   color: #fff;
-  background: #061a44;
+  background: #0b2c6b;
 }
 
 .lis .px-hero::before,
@@ -328,8 +328,8 @@
   inset: 0;
   z-index: -2;
   background:
-    linear-gradient(90deg, rgba(6, 26, 68, 0.9) 0%, rgba(6, 26, 68, 0.62) 50%, rgba(6, 26, 68, 0.3) 100%),
-    linear-gradient(0deg, rgba(6, 26, 68, 0.85) 0%, rgba(6, 26, 68, 0) 50%);
+    linear-gradient(90deg, rgba(11, 44, 107, 0.9) 0%, rgba(11, 44, 107, 0.62) 50%, rgba(11, 44, 107, 0.3) 100%),
+    linear-gradient(0deg, rgba(11, 44, 107, 0.85) 0%, rgba(11, 44, 107, 0) 50%);
 }
 
 .lis .px-hero-word {
@@ -455,7 +455,7 @@
   backdrop-filter: saturate(1.6) blur(16px);
   -webkit-backdrop-filter: saturate(1.6) blur(16px);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 12px 30px -24px rgba(7, 29, 73, 0.5);
+  box-shadow: 0 12px 30px -24px rgba(11, 44, 107, 0.5);
 }
 
 .lis .px-subnav .wrap {
@@ -483,7 +483,7 @@
 .lis .px-subnav a.active {
   background: var(--navy) !important;
   color: #fff !important;
-  box-shadow: 0 10px 22px -12px rgba(7, 29, 73, 0.7);
+  box-shadow: 0 10px 22px -12px rgba(11, 44, 107, 0.7);
 }
 
 /* Pager */
@@ -505,7 +505,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(110deg, #0b2c6b, #061a44);
+  background: linear-gradient(110deg, #0b2c6b, #0b2c6b);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 600ms var(--px-out);
@@ -588,7 +588,7 @@
   border-radius: 20px;
   border: 1px solid var(--line);
   background: #fff;
-  box-shadow: 0 10px 30px -22px rgba(7, 29, 73, 0.45);
+  box-shadow: 0 10px 30px -22px rgba(11, 44, 107, 0.45);
   transition:
     transform 400ms var(--px-out),
     box-shadow 400ms var(--px-out),
@@ -597,15 +597,15 @@
 
 .lis .px-body .card:hover {
   transform: translateY(-4px);
-  border-color: rgba(184, 144, 31, 0.35);
-  box-shadow: 0 30px 60px -30px rgba(7, 29, 73, 0.5);
+  border-color: rgba(215, 39, 30, 0.35);
+  box-shadow: 0 30px 60px -30px rgba(11, 44, 107, 0.5);
 }
 
 .lis .px-body .card.red,
 .lis .px-body .card.navy {
   background:
     radial-gradient(400px circle at 100% 0%, rgba(232, 217, 139, 0.25), transparent 55%),
-    linear-gradient(140deg, #0e3480 0%, #0b2c6b 45%, #061a44 100%);
+    linear-gradient(140deg, #1e4fa1 0%, #0b2c6b 45%, #0b2c6b 100%);
   border-color: transparent;
   color: rgba(255, 255, 255, 0.86);
 }
@@ -685,7 +685,7 @@
 .lis .frame {
   border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 30px 60px -30px rgba(7, 29, 73, 0.5);
+  box-shadow: 0 30px 60px -30px rgba(11, 44, 107, 0.5);
 }
 
 .lis .frame img {
@@ -701,8 +701,8 @@
 }
 
 .lis .acc.open {
-  border-color: rgba(184, 144, 31, 0.4);
-  box-shadow: 0 20px 40px -28px rgba(7, 29, 73, 0.5);
+  border-color: rgba(215, 39, 30, 0.4);
+  box-shadow: 0 20px 40px -28px rgba(11, 44, 107, 0.5);
 }
 
 .lis table {
@@ -727,10 +727,10 @@
 /* Admissions CTA band: photo-backed */
 .lis .cta-band {
   background:
-    linear-gradient(110deg, rgba(6, 26, 68, 0.95) 0%, rgba(11, 44, 107, 0.85) 60%, rgba(11, 44, 107, 0.6) 100%),
+    linear-gradient(110deg, rgba(11, 44, 107, 0.95) 0%, rgba(11, 44, 107, 0.85) 60%, rgba(11, 44, 107, 0.6) 100%),
     url('/media/hero/hurdle-race.webp') center / cover no-repeat !important;
   border-radius: 28px !important;
-  box-shadow: 0 40px 80px -40px rgba(7, 29, 73, 0.6);
+  box-shadow: 0 40px 80px -40px rgba(11, 44, 107, 0.6);
 }
 
 .lis .cta-band::before {
@@ -744,7 +744,7 @@
 .lis .cta-band .btn:not(.ghost-light) {
   background: var(--px-gold-grad);
   border-color: transparent;
-  color: #0a1f4a;
+  color: #0b2c6b;
 }
 
 /* =====================================================================
@@ -817,11 +817,11 @@
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--line);
-  box-shadow: 0 -20px 60px -40px rgba(7, 29, 73, 0.5), 0 30px 60px -40px rgba(7, 29, 73, 0.4);
+  box-shadow: 0 -20px 60px -40px rgba(11, 44, 107, 0.5), 0 30px 60px -40px rgba(11, 44, 107, 0.4);
 }
 
 .lis .hx-stack-card:nth-child(even) {
-  background: linear-gradient(140deg, #0e3480 0%, #0b2c6b 45%, #061a44 100%);
+  background: linear-gradient(140deg, #1e4fa1 0%, #0b2c6b 45%, #0b2c6b 100%);
   color: rgba(255, 255, 255, 0.86);
 }
 
@@ -917,7 +917,7 @@
   z-index: -1;
   background:
     radial-gradient(600px 400px at 100% 0%, rgba(232, 217, 139, 0.22), transparent 70%),
-    linear-gradient(100deg, rgba(6, 26, 68, 0.96) 0%, rgba(6, 26, 68, 0.82) 55%, rgba(6, 26, 68, 0.6) 100%);
+    linear-gradient(100deg, rgba(11, 44, 107, 0.96) 0%, rgba(11, 44, 107, 0.82) 55%, rgba(11, 44, 107, 0.6) 100%);
 }
 
 .lis .hx-visit-grid {
@@ -1001,7 +1001,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--px-gold-grad);
-  color: #0a1f4a;
+  color: #0b2c6b;
   font-weight: 800;
   font-size: 0.85rem;
 }
@@ -1035,7 +1035,7 @@
 .lis .fx-curtain i {
   position: absolute;
   inset: 0;
-  background: #061a44;
+  background: #0b2c6b;
   transform-origin: bottom;
   animation: fx-wipe 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
 }

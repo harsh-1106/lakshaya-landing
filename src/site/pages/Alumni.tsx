@@ -130,7 +130,7 @@ function Overview() {
             <h2 style={{ marginTop: 14 }}>Help the next Lakshayans aim high</h2>
             <span className="rule" />
             <p className="lead" style={{ marginTop: 22 }}>
-              Our motto — <span className="deva" lang="sa">{SCHOOL.mottoSanskrit}</span>, knowledge is the supreme goal — does not end at the school gate.
+              Our motto — <span className="deva" lang="sa">{SCHOOL.mottoSanskrit}</span>, knowledge is the highest goal — does not end at the school gate.
             </p>
             <Link to="/alumni/give-back" className="btn red" style={{ marginTop: 24 }}>
               Offer your help <Arrow />
@@ -597,7 +597,7 @@ function Register() {
     return (
       <Shell path="/alumni/register" title="Alumni Registration" lead="Welcome back to Lakshaya.">
         <div className="empty" style={{ maxWidth: 720, margin: '0 auto' }}>
-          <span className="icon-badge" style={{ background: '#eaf5ee', color: '#1d5e36' }}>
+          <span className="icon-badge" style={{ background: 'rgba(232, 217, 139, 0.35)', color: 'var(--navy)' }}>
             <CircleCheck />
           </span>
           <h2>Thank you, {f.name.split(' ')[0]}!</h2>

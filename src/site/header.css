@@ -1,0 +1,220 @@
+/* =====================================================================
+   Header polish: menu capsule with a gliding pill, gold hairline,
+   shining "Apply now", pulsing notice dot. Loaded after pages.css.
+   Two looks: the default light header, and .is-tinted over photo banners.
+   ===================================================================== */
+
+/* ---------- Notice line ---------- */
+.lis .pl-notice {
+  background:
+    radial-gradient(60% 140% at 50% 0%, rgba(232, 217, 139, 0.12), transparent 70%),
+    var(--navy-deep);
+}
+
+.lis .pl-notice-dot {
+  position: relative;
+  box-shadow: 0 0 0 0 rgba(232, 217, 139, 0.7);
+  animation: hdr-pulse 2.2s ease-out infinite;
+}
+
+@keyframes hdr-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(232, 217, 139, 0.7); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(232, 217, 139, 0); }
+}
+
+/* ---------- Bar ---------- */
+.lis .header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 217, 139, 0.75) 30%, rgba(232, 217, 139, 0.95) 50%, rgba(232, 217, 139, 0.75) 70%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- Brand ---------- */
+.lis .header .brand-text strong {
+  font-size: 1.2rem;
+  letter-spacing: 0.12em;
+}
+
+/* ---------- Menu capsule ---------- */
+.lis .header .nav {
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(11, 44, 107, 0.045);
+  border: 1px solid rgba(11, 44, 107, 0.1);
+}
+
+.lis .header .nav-trigger {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: none !important;
+  box-shadow: none !important;
+  transition: color 300ms ease;
+}
+
+.lis .header .nav-trigger.active::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--gold-deep);
+}
+
+.lis .header .nav-item.lit .nav-trigger {
+  color: var(--navy);
+}
+
+/* The gliding pill. Positioned in the header row (the menu itself is position: static). */
+.lis .header .nav-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 6px 16px -8px rgba(11, 44, 107, 0.35),
+    inset 0 0 0 1px rgba(11, 44, 107, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 450ms var(--px-out, ease),
+    width 450ms var(--px-out, ease),
+    opacity 250ms ease;
+}
+
+.lis .header .nav-glow.on {
+  opacity: 1;
+}
+
+/* Over photo banners: glass capsule, gold-tinted pill. */
+.lis .header.is-tinted .nav {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.lis .header.is-tinted .nav-glow {
+  background: linear-gradient(135deg, rgba(232, 217, 139, 0.26), rgba(232, 217, 139, 0.16));
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 217, 139, 0.5),
+    0 6px 18px -8px rgba(232, 217, 139, 0.6);
+}
+
+.lis .header.is-tinted .nav-item.lit .nav-trigger,
+.lis .header.is-tinted .nav-item:hover .nav-trigger,
+.lis .header.is-tinted .nav-item.open .nav-trigger {
+  color: #fff;
+}
+
+.lis .header.is-tinted .nav-trigger.active::before {
+  background: var(--gold);
+}
+
+/* ---------- Actions ---------- */
+.lis .pl-login-btn {
+  border-radius: 999px;
+  padding: 0 16px;
+  transition:
+    border-color 250ms ease,
+    background-color 250ms ease;
+}
+
+.lis .header.is-tinted .pl-login-btn:hover,
+.lis .header.is-tinted .pl-login.open .pl-login-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.lis .header .header-cta,
+.lis .header.is-tinted .header-cta {
+  position: relative;
+  overflow: hidden;
+  gap: 6px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--px-gold-grad);
+  color: #0b2c6b;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -10px rgba(232, 217, 139, 0.9);
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.lis .header .header-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -10px rgba(232, 217, 139, 1);
+}
+
+.lis .header .header-cta svg {
+  transition: transform 300ms var(--px-out, ease);
+}
+
+.lis .header .header-cta:hover svg {
+  transform: translateX(3px);
+}
+
+/* a light sweep across the button every few seconds */
+.lis .header .header-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: hdr-shine 5s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+
+@keyframes hdr-shine {
+  0%, 65% { transform: translateX(-120%); }
+  90%, 100% { transform: translateX(120%); }
+}
+
+/* ---------- Burger (tablet and phone) ---------- */
+.lis .header .burger {
+  border-radius: 999px;
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+
+.lis .header.is-tinted .burger {
+  border-color: rgba(232, 217, 139, 0.55);
+}
+
+/* ---------- Narrower desktops: keep the capsule on one line ---------- */
+@media (min-width: 1221px) and (max-width: 1560px) {
+  .lis .header .nav-trigger {
+    padding: 0 11px;
+  }
+}
+
+@media (min-width: 1221px) and (max-width: 1360px) {
+  .lis .header .nav-trigger {
+    padding: 0 9px;
+  }
+  .lis .header .header-cta svg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lis .pl-notice-dot,
+  .lis .header .header-cta::after {
+    animation: none;
+  }
+  .lis .header .nav-glow {
+    transition: opacity 250ms ease;
+  }
+}

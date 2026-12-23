@@ -133,7 +133,7 @@ const PILLARS: Pillar[] = [
     image: '/images/art_exhibition.jpg',
     imageAlt: 'Annual student art and sculpture exhibition at Lakshaya campus',
     badge: 'Annual Art Exhibition',
-    color: '#8a7424',
+    color: '#d7271e',
     accentBg: 'rgba(232, 217, 139, 0.25)'
   },
   {
@@ -143,11 +143,11 @@ const PILLARS: Pillar[] = [
     sanskritAspect: 'धर्म (Dharma)',
     sanskritMeaning: 'Integrity, Compassion & Social Duty',
     icon: ShieldCheck,
-    tagline: 'Knowledge is the Supreme Goal • Jnanam Paramam Dhyeyam',
+    tagline: 'Knowledge is the Highest Goal • Jnanam Paramam Dhyeyam',
     summary:
       'Backed by the 35-year philanthropic heritage of the Agrawal Group of Companies. We cultivate integrity, reverence for elders, environmental stewardship at Shilaj Farm, and civic duty.',
     bullets: [
-      'Ancient Sanskrit motto: ज्ञानं परमं ध्येयम् (Knowledge is the Supreme Goal)',
+      'Ancient Sanskrit motto: ज्ञानं परमं ध्येयम् (Knowledge is the Highest Goal)',
       'Hands-on organic farming & ecological empathy at Shilaj Eco Farm',
       'Philanthropic awareness, charity drives & active community service'
     ],

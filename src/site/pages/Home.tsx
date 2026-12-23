@@ -48,12 +48,22 @@ function untilt(e: MouseEvent<HTMLElement>) {
    ===================================================================== */
 
 const SLIDES = [
-  { src: '/images/school_hero_students.jpg', kicker: `Admissions open · ${SCHOOL.admissionsYear}`, line1: 'Where every child', line2: 'is known by name.' },
+  { src: '/images/school_hero_students.jpg', kicker: `Admissions open · ${SCHOOL.admissionsYear}`, line1: 'Where curious minds', line2: 'become confident leaders.' },
   { src: '/media/hero/hoops-on-the-lawn.webp', kicker: 'Sport · Play · Grit', line1: 'Room to run,', line2: 'room to grow.' },
   { src: '/images/science_quiz.jpg', kicker: 'Learning by doing', line1: 'Curious minds,', line2: 'confident voices.' },
   { src: '/media/hero/christmas-party.webp', kicker: 'A home away from home', line1: 'Joy is part', line2: 'of every day.' },
 ];
+/** The permanent homepage headline. */
+const SLOGAN = ['Where curious minds', 'become confident leaders.'] as const;
 const SLIDE_MS = 6500;
+/** How much each polaroid in the pile leans, in degrees. */
+const POLAROID_TILT = [-5, 4, -2, 6, -7, 3];
+/** Scalloped award sticker: 48 points alternating between two radii. */
+const SEAL_POINTS = Array.from({ length: 48 }, (_, k) => {
+  const r = k % 2 ? 45 : 50;
+  const a = (k / 48) * Math.PI * 2;
+  return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
 
 type Slide = { src: string; kicker: string; line1: string; line2: string; link?: string | null };
 type CmsBanner = { title?: string; subtitle?: string; link?: string | null; image?: { url?: string } | null };
@@ -106,7 +116,19 @@ function Hero({ cms }: { cms: Slide[] | undefined }) {
   const next = slides[(i + 1) % slides.length];
   useHeroTint(s.src);
 
-  // Depth on desktop: layers of the arch stage drift with the pointer (--mx / --my run from -0.5 to 0.5).
+  // The photo that was on top a moment ago gets a "toss to the back of the pile" animation.
+  const prevRef = useRef<number | null>(null);
+  const [tossed, setTossed] = useState<number | null>(null);
+  useEffect(() => {
+    if (prevRef.current !== null && prevRef.current !== i) setTossed(prevRef.current);
+    prevRef.current = i;
+  }, [i]);
+
+  // The paper plane flies with SVG motion, which CSS cannot switch off, so it is only added when motion is welcome.
+  const [motion, setMotion] = useState(false);
+  useEffect(() => setMotion(!reduced()), []);
+
+  // Depth on desktop: board doodles and photos drift with the pointer (--mx / --my run from -0.5 to 0.5).
   const ref = useRef<HTMLElement>(null);
   const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
     const el = ref.current;
@@ -118,44 +140,66 @@ function Hero({ cms }: { cms: Slide[] | undefined }) {
 
   return (
     <section ref={ref} onPointerMove={onPointerMove} className={`hx-hero hz-hero${paused || hold ? ' is-paused' : ''}`} aria-roledescription="carousel" aria-label="Welcome to Lakshaya">
-      {/* Ambient backdrop: the current photo, blurred into a glow, under light blobs and a dot grid */}
-      <div className="hx-hero-media" data-parallax="-0.25" aria-hidden="true">
-        {slides.map((x, n) => (
-          <img key={x.src} src={x.src} alt="" className={n === i ? 'on' : ''} fetchPriority={n === 0 ? 'high' : 'low'} loading={n === 0 ? 'eager' : 'lazy'} />
-        ))}
+      {/* Classroom chalkboard: board texture, chalk doodles that draw themselves, and a paper plane */}
+      <div className="hc-board" aria-hidden="true" />
+      <div className="hc-doodles" aria-hidden="true">
+        <svg className="hc-d swirl" viewBox="0 0 120 40">
+          <path pathLength={1} d="M4 30 C 20 4, 34 4, 40 20 S 60 36, 70 18 S 96 2, 116 22" />
+        </svg>
+        <svg className="hc-d star1" viewBox="0 0 60 60">
+          <path pathLength={1} d="M30 4 L37 22 L56 23 L41 35 L46 54 L30 43 L14 54 L19 35 L4 23 L23 22 Z" />
+        </svg>
+        <svg className="hc-d star2" viewBox="0 0 60 60">
+          <path pathLength={1} d="M30 4 L37 22 L56 23 L41 35 L46 54 L30 43 L14 54 L19 35 L4 23 L23 22 Z" />
+        </svg>
+        <svg className="hc-d sun" viewBox="0 0 80 80">
+          <circle pathLength={1} cx="40" cy="40" r="14" />
+          <path pathLength={1} d="M40 6v12M40 62v12M6 40h12M62 40h12M16 16l8 8M56 56l8 8M64 16l-8 8M24 56l-8 8" />
+        </svg>
+        <svg className="hc-d heart" viewBox="0 0 60 54">
+          <path pathLength={1} d="M30 50 C 8 34, 2 22, 8 12 C 14 2, 26 4, 30 14 C 34 4, 46 2, 52 12 C 58 22, 52 34, 30 50 Z" />
+        </svg>
+        <span className="hc-chalk t1">A B C</span>
+        <span className="hc-chalk t2">1 + 1 = 2</span>
+        <span className="hc-chalk t3">E = mc²</span>
+        <span className="hc-chalk t4">dream big ✦</span>
       </div>
-      <div className="hz-veil" aria-hidden="true" />
-      <div className="hz-aurora" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="hz-grid-dots" aria-hidden="true" />
+      <svg className="hc-flight" viewBox="0 0 1200 400" aria-hidden="true">
+        <path id="hc-route" className="hc-trail" d="M 650 392 C 700 300, 640 190, 760 120 S 1000 20, 1160 70" />
+        {motion && (
+          <g className="hc-plane">
+            <path d="M0 0 L-26 -11 L-18 0 L-26 11 Z" />
+            <path d="M-18 0 L-30 6" />
+            <animateMotion dur="11s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#hc-route" />
+            </animateMotion>
+          </g>
+        )}
+      </svg>
       <div className="hx-hero-grain" aria-hidden="true" />
 
       <div className="wrap hx-hero-inner hz-layout" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
         <div className="hz-copy">
-          <div className="hx-hero-copy" key={i} aria-live="polite">
+          <div className="hx-hero-copy">
             {s.kicker && (
-              <span className="hz-pill">
+              <span className="hz-pill" key={i} aria-live="polite">
                 <i aria-hidden="true" />
                 {s.kicker}
               </span>
             )}
+            {/* The school's slogan: fixed, it does not change with the slides or the admin console's slide titles. */}
             <h1>
               <span className="hx-line">
-                <span>{s.line1}</span>
+                <span>{SLOGAN[0]}</span>
               </span>
-              {s.line2 && (
-                <span className="hx-line gold">
-                  <span>
-                    {s.line2}
-                    <svg className="hz-swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M4 17 C 70 5, 150 3, 205 11 S 282 21, 296 7" />
-                    </svg>
-                  </span>
+              <span className="hx-line gold">
+                <span>
+                  {SLOGAN[1]}
+                  <svg className="hz-swoosh" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M4 17 C 70 5, 150 3, 205 11 S 282 21, 296 7" />
+                  </svg>
                 </span>
-              )}
+              </span>
             </h1>
           </div>
           <p className="hx-hero-lead">A CBSE school in Ahmedabad from Nursery to Grade 11 — small classes, a green two-acre campus and teachers who know every child.</p>
@@ -201,58 +245,64 @@ function Hero({ cms }: { cms: Slide[] | undefined }) {
           </ul>
         </div>
 
-        {/* Arch stage: the slideshow framed like a school archway, with the motto seal and floating cards */}
-        <div className="hz-stage">
-          <div className="hz-arch-outline" aria-hidden="true" />
-          <div className="hz-arch" aria-hidden="true">
-            {slides.map((x, n) => (
-              <img key={x.src} src={x.src} alt="" className={n === i ? 'on' : ''} loading={n === 0 ? 'eager' : 'lazy'} />
-            ))}
-            <span className="hz-arch-shine" />
-          </div>
+        {/* Polaroid pile pinned to the board: tap to toss the top photo to the back */}
+        <div className="hc-stage">
+          <button
+            type="button"
+            className="hc-stack"
+            onClick={() => slides.length > 1 && setI((i + 1) % slides.length)}
+            aria-label={slides.length > 1 ? `Show the next photo: ${next.line1} ${next.line2}` : s.line1}
+          >
+            {slides.map((x, n) => {
+              const pos = (n - i + slides.length) % slides.length;
+              return (
+                <figure
+                  key={x.src}
+                  className={`hc-polaroid${pos === 0 ? ' top' : ''}${n === tossed ? ' tossed' : ''}`}
+                  style={v({ '--pos': pos, '--rot': `${POLAROID_TILT[n % POLAROID_TILT.length]}deg`, zIndex: slides.length - pos })}
+                  aria-hidden="true"
+                >
+                  <span className="hc-tape" />
+                  <img src={x.src} alt="" fetchPriority={n === 0 ? 'high' : 'low'} loading={n === 0 ? 'eager' : 'lazy'} />
+                  <figcaption>{x.kicker || x.line1}</figcaption>
+                </figure>
+              );
+            })}
+          </button>
 
-          <div className="hz-seal" aria-hidden="true">
-            <svg viewBox="0 0 200 200">
+          <Link to="/admissions/inquiry" className="hc-note">
+            <small>Admissions open</small>
+            <strong>{SCHOOL.admissionsYear}!</strong>
+            <span>Apply now →</span>
+          </Link>
+
+          <div className="hc-badge">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
               <defs>
-                <path id="hz-ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
+                <linearGradient id="hc-gold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#e8d98b" />
+                  <stop offset="0.55" stopColor="#e8d98b" />
+                  <stop offset="1" stopColor="#e8d98b" />
+                </linearGradient>
               </defs>
-              <text textLength="500" lengthAdjust="spacing">
-                <textPath href="#hz-ring">{`${SCHOOL.mottoTransliteration} · ${SCHOOL.mottoEnglish} · `.toUpperCase()}</textPath>
-              </text>
+              <polygon points={SEAL_POINTS} fill="url(#hc-gold)" />
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#0b2c6b" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 3" />
             </svg>
-            <img src="/brand/crest.png" alt="" />
-          </div>
-
-          <div className="hz-card hz-award">
-            <span className="hz-card-icon" aria-hidden="true">
-              <Trophy size={18} />
-            </span>
             <div>
               <small>Award winning</small>
-              <strong>{SCHOOL.award}</strong>
+              <strong>Best Pre Nursery</strong>
+              <em>International School · Ahmedabad</em>
             </div>
           </div>
 
           {slides.length > 1 && (
-            <button type="button" className="hz-card hz-next" onClick={() => setI((i + 1) % slides.length)} aria-label={`Next slide: ${next.line1} ${next.line2}`}>
-              <img src={next.src} alt="" />
-              <span>
-                <small>Up next</small>
-                <strong>{next.line1}</strong>
-              </span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
+            <p className="hc-hint" aria-hidden="true">
+              <svg viewBox="0 0 60 40">
+                <path d="M56 6 C 40 2, 22 8, 20 20 C 18 30, 30 34, 34 26 C 38 18, 22 14, 12 26 L 6 34 M6 34 L 4 24 M6 34 L 15 31" />
+              </svg>
+              tap to flip through
+            </p>
           )}
-
-          <svg className="hz-spark s1" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" />
-          </svg>
-          <svg className="hz-spark s2" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" />
-          </svg>
-          <svg className="hz-spark s3" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0Z" />
-          </svg>
         </div>
       </div>
 

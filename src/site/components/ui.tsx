@@ -89,7 +89,7 @@ export function FeaturePhotos({ images, title }: { images: string[]; title: stri
               <button key={id} type="button" className="photo cover" onClick={() => lb.setIndex(i + 1)} aria-label={`Open ${title} photo ${i + 2}`}>
                 <PhotoImg id={id} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 {i === 3 && rest.length > 4 && (
-                  <span style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'grid', placeItems: 'center', background: 'rgba(7,29,73,.6)', color: '#fff', fontWeight: 700, fontSize: '1.2rem' }}>
+                  <span style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'grid', placeItems: 'center', background: 'rgba(11,44,107,.6)', color: '#fff', fontWeight: 700, fontSize: '1.2rem' }}>
                     +{rest.length - 4}
                   </span>
                 )}

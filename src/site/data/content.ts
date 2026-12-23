@@ -5,7 +5,7 @@ export const SCHOOL = {
   name: 'Lakshaya International School',
   mottoSanskrit: 'ज्ञानं परमं ध्येयम्',
   mottoTransliteration: 'Jnanam Paramam Dhyeyam',
-  mottoEnglish: 'Knowledge is the supreme goal',
+  mottoEnglish: 'Knowledge is the highest goal',
   email: 'info@lakshayaschool.com',
   phones: ['+91 9099785000', '+91 9712342222'],
   addressLines: ['Opp. Applewoods Township', 'Shantipura Cross Road', 'Sardar Patel Ring Road', 'Ahmedabad - 380058', 'Gujarat, India'],
@@ -27,9 +27,23 @@ export const SCHOOL = {
   linkedin: '',
   x: '',
   officeHours: '',
-  vision: '',
-  mission: '',
+  // Defaults are the wording from the Brand Guidelines; Site Settings in the admin console can replace them.
+  vision: 'To offer an exceptional educational environment conducive to development of compassionate, ethical global citizens, ready to achieve their fullest in education, work and life.',
+  mission: 'To prepare students for a dynamic, fast-changing, tech-savvy world. To give them the necessary pedagogy and instil a passion for lifelong learning and spirit of enquiry.',
 };
+
+/** Brand Guidelines, "Who We Are". */
+export const WHO_WE_ARE =
+  'Lakshaya International School is a centre of academic and personal excellence committed to nurturing future leaders. Rooted in the timeless pursuit of knowledge — Jnanam Paramam Dhyeyam (Knowledge is the highest goal) — our brand identity reflects strength, aspiration, and the enduring value of education.';
+
+/** Brand Guidelines, "Our Core Values". */
+export const CORE_VALUES = [
+  { title: 'Academic Excellence', text: 'Upholding the highest standards of learning and intellectual growth.' },
+  { title: 'Heritage & Roots', text: 'Carrying forward a proud legacy grounded in Indian values and global vision.' },
+  { title: 'Integrity', text: 'Building trust through honesty, transparency, and ethical conduct.' },
+  { title: 'Holistic Growth', text: 'Nurturing mind, character, and spirit in every student.' },
+  { title: 'Aspiration', text: 'Inspiring students to reach for the highest goals in life.' },
+];
 
 export interface NavItem {
   label: string;
@@ -54,7 +68,7 @@ export const SECTIONS: NavGroup[] = [
     items: [
       { label: 'Overview', to: '/about', blurb: 'A new-age co-educational school in Ahmedabad' },
       { label: 'Welcome Address', to: '/about/welcome', blurb: 'A note to parents from the Lakshaya team' },
-      { label: 'Our Motto', to: '/about/motto', blurb: 'Knowledge is the supreme goal' },
+      { label: 'Our Motto', to: '/about/motto', blurb: 'Knowledge is the highest goal' },
       { label: 'Our Beliefs', to: '/about/beliefs', blurb: 'Putting children first' },
       { label: "Meaning of 'Lakshaya'", to: '/about/meaning', blurb: 'Aim — the founding idea' },
       { label: 'Our Logo', to: '/about/logo', blurb: 'What our colours stand for' },
@@ -156,7 +170,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'About Lakshaya', to: '/about', blurb: 'Who we are, in a minute' },
       { label: 'A welcome to parents', to: '/about/welcome', blurb: 'A note from the school team' },
-      { label: 'Our values', to: '/about/motto', blurb: 'Knowledge is the supreme goal' },
+      { label: 'Our values', to: '/about/motto', blurb: 'Knowledge is the highest goal' },
       { label: 'Our teachers', to: '/people/faculty', blurb: 'Meet the people who teach your child' },
       { label: 'Campus & facilities', to: '/facility/environment', blurb: 'Bright, safe, child-friendly spaces' },
       { label: 'Care & counselling', to: '/facility/counselling', blurb: 'Support for students and parents' },
@@ -248,10 +262,8 @@ export const FOCUS: { slug: string; title: string; excerpt: string; imageKey: Fo
 
 export type FocusImageKey = 'campus' | 'curriculumFocus' | 'beyondTextbook' | 'pentagon' | 'fieldTrips' | 'festivals' | 'artExhibition' | 'sports';
 
-export const VISION =
-  'To offer an exceptional educational environment that is conducive to development of compassionate, ethical global citizens, ready and well armed to achieve their fullest in education, work and life.';
-export const MISSION =
-  'To prepare students for a dynamic, fast changing, tech-savvy world. To give them the necessary pedagogy, and instill in them a passion for lifelong learning and a spirit of enquiry that sharpens their practical senses and intellectual prowess.';
+export const VISION = SCHOOL.vision;
+export const MISSION = SCHOOL.mission;
 
 export const PROGRAMS = [
   { name: 'Foundation', grade: 'Nursery', age: '3 Yrs+' },

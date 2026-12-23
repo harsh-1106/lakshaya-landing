@@ -10,7 +10,7 @@ export const PAGE_META: Record<string, PageMetaEntry> = {
   "/about/meaning": { title: "Meaning of 'Lakshaya'", lead: "A Sanskrit word meaning “aim” or “objective”." },
   "/about": { title: "Overview", lead: "A new age co-educational school in Ahmedabad — an abode of learning and a centre of wisdom." },
   "/about/welcome": { title: "Welcome Address", lead: "A note to every parent considering Lakshaya for their child." },
-  "/about/motto": { title: "Our Motto", lead: "Jnanam Paramam Dhyeyam — Knowledge is the supreme goal." },
+  "/about/motto": { title: "Our Motto", lead: "Jnanam Paramam Dhyeyam — Knowledge is the highest goal." },
   "/about/beliefs": { title: "Our Beliefs", lead: "Every child is born potentially gifted." },
   "/about/logo": { title: "Our Logo", lead: "The understandings of the heart, as well as the understandings of the head." },
   "/about/founder": { title: "Founder", lead: "An initiative of the Agrawal Group, Ahmedabad." },

@@ -113,8 +113,8 @@ function Discipline() {
             {rows.map(({ r: [act, measure], i }) => (
               <tr key={act}>
                 <td className="num">{String(i + 1).padStart(2, '0')}</td>
-                <td style={{ fontWeight: 600, color: 'var(--navy)' }}>{act}</td>
-                <td>{measure}</td>
+                <td data-label="Act of indiscipline" style={{ fontWeight: 600, color: 'var(--navy)' }}>{act}</td>
+                <td data-label="Corrective measures">{measure}</td>
               </tr>
             ))}
             {!rows.length && (

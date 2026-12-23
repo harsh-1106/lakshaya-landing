@@ -172,7 +172,7 @@ export function InquiryPage() {
     return (
       <PageShell group="Admissions" title="Inquiry Form" siblings={SIBLINGS} path="/admissions/inquiry" noCta>
         <div className="empty" style={{ maxWidth: 720, margin: '0 auto' }}>
-          <span className="icon-badge" style={{ background: '#eaf5ee', color: '#1d5e36' }}>
+          <span className="icon-badge" style={{ background: 'rgba(232, 217, 139, 0.35)', color: 'var(--navy)' }}>
             <CircleCheck />
           </span>
           <h2>Thank you!</h2>
